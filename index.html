@@ -225,7 +225,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:28px}
 #map.vals .city-l{display:none}
 .cv{background:none;border:0}.cv div{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:rgba(8,14,38,.72);backdrop-filter:blur(4px);border-radius:10px;padding:2px 7px 2px 6px;white-space:nowrap;font:11px/1.25 Rubik,sans-serif;color:#b9c3e6;box-shadow:0 2px 8px rgba(0,0,0,.3)}.cv b{font-size:13px;font-weight:700;color:#fff;display:inline-flex;align-items:center;gap:2px}.cv i{font-style:normal}.cv s{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c)}
 .sl{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:1px;white-space:nowrap;font:11px/1.25 Rubik,sans-serif;color:#e6ebff;background:rgba(8,14,38,.78);padding:2px 7px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;gap:4px;align-items:center}.sl::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}.sl small{font-size:11px;color:#b9c3e6}
-.bsum{position:absolute;top:40px;right:10px;max-width:calc(100% - 70px);z-index:500;background:rgba(8,14,38,.8);backdrop-filter:blur(4px);border:0;border-inline-start:3px solid #f39634;border-radius:10px;padding:4px 9px;font-size:12px;color:#e6ebff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsum{position:absolute;top:50px;right:10px;max-width:calc(100% - 64px);z-index:500;background:rgba(8,14,38,.8);backdrop-filter:blur(4px);border:0;border-inline-start:3px solid #f39634;border-radius:10px;padding:4px 9px;font-size:12px;color:#e6ebff;pointer-events:none;white-space:normal;line-height:1.35}#mapBox:has(.bsum) .hint{display:none}
 .glab{background:none;border:0}.glab span{font-size:11px!important;opacity:.85}.glab span.tp{display:inline-flex;min-width:0;padding:1px 6px;border-radius:9px;color:#0b1433;text-shadow:none;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.3)}.glab span{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;font:700 12px Rubik,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
 .city-l{background:none;border:0}.city-l span{display:block;white-space:nowrap;font:500 12px Rubik,sans-serif;color:#cfd7ff;text-shadow:0 1px 3px #000;transform:translate(8px,-7px)}.city-l i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#cfd7ff}
 .rb{background:none;border:0}.rb div{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:rgba(8,14,38,.75);backdrop-filter:blur(4px);border-radius:10px;padding:3px 8px 3px 6px;white-space:nowrap;font:11px/1.25 Rubik,sans-serif;color:#b9c3e6;box-shadow:0 2px 8px rgba(0,0,0,.3)}.rb b{font-size:13px;color:#fff;font-weight:700}.rb svg{flex:none;width:16px;height:13px}
@@ -740,7 +740,7 @@ const ACL={temp:{v:c=>c.t,lab:c=>r0(c.t)+'°',col:c=>tCol(c.t)},wind:{v:c=>c.ws,
   rain:{v:c=>c.cl,lab:c=>(c.pr>0?r1(c.pr)+' מ״מ · ':'')+c.ph}};
 const ACC_RAIN=[[.05,[155,226,245,0]],[.3,[155,226,245,120]],[1,[58,157,242,165]],[3,[26,79,214,190]],[8,[247,228,99,205]],[16,[232,69,44,215]]];
 const cityList=()=>Object.entries(AKEYS).map(([nm,k])=>{const c=CITIES.find(x=>x[0]===nm)||(nm==='גבעת עדה'?[nm,32.522,34.995,0]:null);return c?{nm,k,la:c[1],lo:c[2],eu:c[3]===2}:null}).filter(Boolean);
-function viewCities(){const b=map.getBounds().pad(.35);return cityList().filter(c=>b.contains([c.la,c.lo]))}
+function viewCities(){const all=cityList();return map.getZoom()>=6?all.filter(c=>!c.eu):all}
 async function cityHourly(c){return memo('h'+c.k,async()=>{const p=await aCall('widgets-hourly-claude',{locationKey:c.k,unit:'metric',lang:'he'},84e4),H=(p&&p.hourlyForecast)||[];if(!H.length)throw 0;
   const E=x=>x.extended||{};return{...c,t:H.map(x=>String(x.date).slice(0,16)),pr:H.map(x=>(x.totalLiquid&&x.totalLiquid.Value)||0),pp:H.map(x=>x.precipValue||0),tp:H.map(x=>num(E(x).thunderstormProbability)||0),ic:H.map(x=>x.icon),dl:H.map(x=>x.isDayLight),
     cl:H.map(x=>E(x).cloudCoverValue??0),ws:H.map(x=>E(x).windValue??0),wd:H.map(x=>E(x).windDegrees??0),tt:H.map(x=>x.temperatureValue),hm:H.map(x=>num(E(x).humidity)),uv:H.map(x=>E(x).uv?E(x).uv.value:0)}})}
@@ -782,7 +782,9 @@ async function loadAccuGrid(l,quiet){const lt=quiet?setTimeout(()=>mapLoading(tr
 async function loadAccuGrid0(l){if(!map)return;const want=l;$('#bsum')&&$('#bsum').remove();
   if(l==='rain'||l==='bolt'||l==='wind'||l==='temp'||l==='hum'||l==='cloud'||l==='uv'){
     const hs=await accuHourlyAll();if(want!==layer)return;if(!hs.length){toast('אין נתונים לאזור הזה כרגע');return}accH=hs;
-    if(l==='rain'){const T=hs[0].t;frames=T.map(t=>({time:Math.round(locMs(t)/1000)}));nowIdx=0;$('#frame').max=frames.length-1;if(fi>=frames.length)fi=0;showFrame(fi);if(map.getZoom()<=6)drawField();return}
+    if(l==='rain'){const cn=hs.filter(c=>!c.eu||map.getZoom()<6),avgC=cn.reduce((a,c)=>a+(c.cl[0]||0),0)/Math.max(1,cn.length),wet=cn.filter(c=>Math.max(...c.pr)>=.1||Math.max(...c.pp)>=50).sort((a,b)=>Math.max(...b.pr)-Math.max(...a.pr));
+      const bs=document.createElement('div');bs.id='bsum';bs.className='bsum';bs.style.borderColor=wet.length?'#3a9df2':'#4fc1c6';bs.textContent=`עננות עכשיו: ${avgC<15?'כמעט בהיר':avgC<45?'מעונן חלקית':avgC<80?'מעונן':'מעונן מאוד'} (${r0(avgC)}%) · `+(wet.length?'גשם צפוי: '+wet.slice(0,3).map(c=>c.nm).join(', '):'אין גשם צפוי ב־12 השעות הקרובות');$('#mapBox').appendChild(bs);
+      const T=hs[0].t;frames=T.map(t=>({time:Math.round(locMs(t)/1000)}));nowIdx=0;$('#frame').max=frames.length-1;if(fi>=frames.length)fi=0;showFrame(fi);if(map.getZoom()<=6)drawField();return}
     if(l==='bolt'){rainStormFrame(0,true);const top=hs.map(c=>({c,m:Math.max(...c.tp)})).filter(x=>x.m>=15).sort((a,b)=>b.m-a.m);
       const bs=document.createElement('div');bs.id='bsum';bs.className='bsum';bs.style.borderColor=top.length?(top[0].m>=50?'#e8452c':'#f39634'):'#4fc1c6';
       bs.textContent=top.length?'⚡ ברקים צפויים: '+top.slice(0,3).map(x=>`${x.c.nm} ${r0(x.m)}%`).join(' · '):'אין ברקים צפויים ב־12 השעות הקרובות';$('#mapBox').appendChild(bs);return}
@@ -1018,7 +1020,7 @@ const CITIES=[['לונדון',51.51,-0.13,2],['פריז',48.86,2.35,2],['ברל�
 const nearC=(la,lo)=>{let best=null,bd=1e9;for(const c of CITIES){const d=Math.hypot(c[1]-la,(c[2]-lo)*.85);if(d<bd){bd=d;best=c}}return bd<.7?'ליד '+best[0]:la>32.2&&lo<34.6||lo<34.3?'מעל הים':'באזור'};
 function hsh(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hsh(xi,yi),b=hsh(xi+1,yi),c=hsh(xi,yi+1),d=hsh(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-const fbm=(x,y)=>vn(x,y)*.55+vn(x*2.1+5,y*2.1+3)*.3+vn(x*4.3+9,y*4.3+1)*.15;
+const fbm=(x,y)=>vn(x,y)*.5+vn(x*2.1+5,y*2.1+3)*.25+vn(x*4.3+9,y*4.3+1)*.13+vn(x*8.7+2,y*8.7+7)*.07+vn(x*17.3+4,y*17.3+6)*.05;
 let ccv=null,cctx=null,cgrid=null,zT=null;
 function mapMsg(){const msg=$('#mapMsg');if(accu){msg.hidden=false;msg.textContent='לפי AccuWeather בערים · תחזית, לא רדאר';return}if(demo||cached){msg.hidden=false;msg.textContent='נתוני דוגמה · נתונים חיים בדפדפן עם אינטרנט'}else msg.hidden=true}
 function initMap(){
@@ -1106,7 +1108,7 @@ function paintClouds(){if(!ccv)return;const sz=map.getSize();L.DomUtil.setPositi
   const lo0=map.containerPointToLatLng([0,0]).lng,lo1=map.containerPointToLatLng([sz.x,0]).lng;
   for(let y=0;y<h;y++){const la=map.containerPointToLatLng([0,y*st]).lat;for(let x=0;x<w;x++){const lo=lo0+(lo1-lo0)*(x*st/sz.x);
     const cc=isDemoR?cloudAt(la,lo):gAt(cgrid.cc,la,lo,cgrid)/100;
-    const n=fbm((lo-sx)*6,(la+sy)*6);let a=cc*1.3-(1-n)*.42;if(a<=0)continue;a=Math.min(1,a);const g=Math.round(250-a*80),k=(y*w+x)*4;D[k]=g;D[k+1]=g+2;D[k+2]=Math.min(255,g+10);D[k+3]=Math.round(70+a*175)}}
+    const n=fbm((lo-sx)*2.6,(la+sy)*2.6);let a=cc*1.35-(1-n)*.45;if(a<=0)continue;a=Math.min(1,a);const g=Math.round(250-a*80),k=(y*w+x)*4;D[k]=g;D[k+1]=g+2;D[k+2]=Math.min(255,g+10);D[k+3]=Math.round(70+a*175)}}
   oc.putImageData(im,0,0);cctx.imageSmoothingEnabled=true;cctx.drawImage(offc2,0,0,w*st,h*st)}
 function peaks(vals,n,thr,max){const pk=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=vals[i*n+j];if(v<thr)continue;let top=true;
   for(let a=-2;a<=2&&top;a++)for(let c=-2;c<=2;c++){if(!a&&!c)continue;const ii=i+a,jj=j+c;if(ii<0||jj<0||ii>=n||jj>=n)continue;const w=vals[ii*n+jj];if(w>v||(w===v&&(a<0||(a===0&&c<0)))){top=false;break}}
