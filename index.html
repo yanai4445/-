@@ -159,6 +159,15 @@ body.nodata #fxBtn{display:none}body.accu .tab[data-l=dust],body.accu .tab[data-
 </style>
 <section class="card" id="tdCard"><h2><span class="hi" style="background:#ffd27a33"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span id="tdTitle">היום בקצרה</span></h2>
 <p class="tdl" id="tdTxt"></p><div class="tdb" id="tdB"></div><div class="tdsrc" id="tdSrc"></div></section>
+<style>
+.evl{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:16px;padding:10px 12px;border-inline-start:4px solid var(--c)}
+.ev .ei{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);font-size:24px}
+.ev b{display:block;font-size:15.5px}.ev .w{font-size:12.5px;color:var(--c);font-weight:600}.ev small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}
+.ev .tg{font-size:10.5px;border-radius:6px;padding:1px 6px;margin-inline-start:6px;background:#ffffff14;color:#cfd7ff;font-weight:500;vertical-align:1px}
+</style>
+<section class="card" id="evCard"><h2><span class="hi" style="background:#c79bff33"><svg viewBox="0 0 24 24" fill="none" stroke="#c79bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 .5-4 3.5 1.3 5L12 14.5 7.7 17l1.3-5-4-3.5 5-.5z"/><path d="M19 3v3M17.5 4.5h3"/></svg></span>שווה לצאת ולראות</h2><div class="evl" id="evL"></div>
+<p class="note" style="margin-top:8px">אירועי מזג אוויר לפי התחזית, ואירועים אסטרונומיים לפי לוחות מדויקים.</p></section>
 <section class="card" id="alCard"><h2><span class="hi" style="background:#f3963433"><svg viewBox="0 0 24 24" fill="none" stroke="#f39634" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>התרעות ל־3 הימים הקרובים</h2><div class="al" id="alerts"></div><p class="note">ההתרעות מחושבות מהתחזית. התרעות רשמיות מפרסם השירות המטאורולוגי.</p></section><style>
 .verdict{display:flex;align-items:center;gap:12px}
 .vdot{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
@@ -467,13 +476,13 @@ function penguinR(o,dress){const q='r'+(++PID)+'_',u=id=>`url(#${q}${id})`;
    <radialGradient id="${q}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
    <clipPath id="${q}K"><path d="${SIL}"/></clipPath><clipPath id="${q}C"><path d="M30 94H230V240H30Z"/></clipPath></defs>`;
   const ry=D.hat?-16:0;
-  const umbrella=umb?(()=>{const cx=114,top=-14+ry,rim=24+ry,P=[40,58,76,95,114,133,152,170,188];
+  const umbrella=umb?(()=>{const cx=92,top=-14+ry,rim=24+ry,P=[18,36,54,73,92,111,130,148,166];
     let sc='';for(let i=P.length-1;i>0;i--)sc+=`Q${(P[i]+P[i-1])/2} ${rim+8} ${P[i-1]} ${rim}`;
-    const dome=`M40 ${rim}C42 ${rim-30} 76 ${top} ${cx} ${top}C152 ${top} 186 ${rim-30} 188 ${rim}${sc}Z`;
+    const dome=`M18 ${rim}C20 ${rim-30} 54 ${top} ${cx} ${top}C130 ${top} 164 ${rim-30} 166 ${rim}${sc}Z`;
     const ribs=P.map(x=>`M${cx} ${top}Q${(x+cx)/2} ${top+6} ${x} ${rim}`).join('');
-    return`<path d="M${cx} ${top}L100 160" stroke="#2c2f36" stroke-width="3"/><path d="${dome}" fill="${u('um')}" stroke="#0a1430" stroke-width="1.6"/><path d="${ribs}" stroke="#ffffff" stroke-opacity=".13" stroke-width="1.3" fill="none"/>
-    <path d="M60 ${rim-10}Q78 ${top+8} 106 ${top+3}" stroke="#ffffff" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${cx}" cy="${top-3}" r="3.5" fill="#c9cfdb"/>${P.map(x=>`<circle cx="${x}" cy="${rim}" r="1.6" fill="#c9cfdb"/>`).join('')}`})():'';
-  const handle=umb?'<path d="M100 160q-2 12 6 14q8 1 8-7" stroke="#6b4a32" stroke-width="5.5" fill="none" stroke-linecap="round"/>':'';
+    return`<path d="${dome}" fill="#000" opacity=".18" transform="translate(3 5)"/><path d="${dome}" fill="${u('um')}" stroke="#0a1430" stroke-width="1.6"/><path d="${ribs}" stroke="#ffffff" stroke-opacity=".13" stroke-width="1.3" fill="none"/>
+    <path d="M38 ${rim-10}Q56 ${top+8} 84 ${top+3}" stroke="#ffffff" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${cx}" cy="${top-3}" r="3.5" fill="#c9cfdb"/>${P.map(x=>`<circle cx="${x}" cy="${rim}" r="1.6" fill="#c9cfdb"/>`).join('')}`})():'';
+  const handle=umb?`<path d="M92 ${-14+ry}L100 160" stroke="#1d2027" stroke-width="3.4" stroke-linecap="round"/><path d="M92.6 ${-10+ry}L100.4 156" stroke="#8e96a6" stroke-width="1" opacity=".6"/><path d="M100 160q-2 12 6 14q8 1 8-7" stroke="#6b4a32" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M100 162q-1 9 5 11" stroke="#a07552" stroke-width="1.6" fill="none" stroke-linecap="round"/>`:'';
   const flip=umb?`<path d="M112 108C104 120 98 140 96 158C102 162 108 150 114 132C117 122 117 112 112 108Z" fill="${coat?u('ct'):u('fl')}" stroke="#0b0c0f" stroke-width="1"/>${coat?`<path d="M97 150l9 4" stroke="${cc[1]}" stroke-width="4" stroke-linecap="round"/>`:''}<ellipse cx="99" cy="159" rx="5" ry="4" fill="#2a2f37"/>`
     :map?`<path d="M112 108C108 124 112 144 126 156L132 150C122 138 118 122 115 110Z" fill="${coat?u('ct'):u('fl')}" stroke="#0b0c0f" stroke-width="1"/>`
     :`<path d="M112 108C100 128 92 160 89 200C96 199 106 172 114 144C118 128 118 114 112 108Z" fill="#000" opacity=".25" transform="translate(3 2)"/><g class="flap"><path d="M110 106C98 126 90 158 87 198C93 198 103 172 111 142C115 126 116 112 110 106Z" fill="${u('fl')}" stroke="#0b0c0f" stroke-width="1.2"/>${coat?`<path d="M110 106C98 126 92 148 90 168L104 172C108 152 113 128 114 112Z" fill="${u('ct')}" stroke="#0b0c0f" stroke-width="1"/><path d="M90 166l14 5" stroke="${cc[1]}" stroke-width="5" stroke-linecap="round"/>`:''}</g>`;
@@ -481,6 +490,9 @@ function penguinR(o,dress){const q='r'+(++PID)+'_',u=id=>`url(#${q}${id})`;
     ${D.cold&&!D.rain?[118,142,166,190,214].map(y=>`<path d="M30 ${y}H230" stroke="${cc[1]}" stroke-width="3"/><path d="M30 ${y+3}H230" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>`).join(''):''}
     ${D.rain?'<path d="M92 112C86 150 88 196 98 232M160 120C166 150 166 190 158 224" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>':'<path d="M90 120C86 160 88 200 96 232" stroke="#fff" stroke-opacity=".12" stroke-width="4" fill="none"/>'}
     <path d="M152 96C136 116 128 140 128 170C128 202 124 226 118 244" stroke="${cc[1]}" stroke-width="3" fill="none"/><path d="M152 96C136 116 128 140 128 170C128 202 124 226 118 244" stroke="#d9dee8" stroke-width="1.4" stroke-dasharray="2 2" fill="none"/>
+    <path d="M152 96C136 116 128 140 128 170C128 186 127 198 125 208C134 192 141 170 147 148C153 126 161 110 166 100Z" fill="${u('fr')}"/><path d="M152 96C136 116 128 140 128 170C128 186 127 198 125 208C134 192 141 170 147 148C153 126 161 110 166 100Z" fill="${u('fs')}" opacity=".6"/>
+    ${Array.from({length:14},(_,i)=>{const y=108+i*7,x=136+Math.max(0,14-i*1.1)-i*.4;return`<path d="M${x} ${y}q3 2 6 0" stroke="#c9ced8" stroke-width=".9" fill="none" opacity=".7"/>`}).join('')}
+    <path d="M166 100C161 110 153 126 147 148C141 170 134 192 125 208" stroke="${cc[1]}" stroke-width="4" fill="none"/><path d="M164 104C159 114 152 128 146 150" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/>
     <rect x="135" y="186" width="24" height="14" rx="3" fill="${cc[1]}" opacity=".55"/><path d="M135 186h24" stroke="${cc[1]}" stroke-width="2"/>
     <path d="M30 236H230" stroke="${cc[1]}" stroke-width="5"/></g></g>
     <path d="M100 86C114 98 140 98 156 84L160 98C142 112 112 112 98 100Z" fill="${cc[1]}"/><path d="M146 100l-4 12 6 1 3-11z" fill="#c9cfdb"/>`:'';
@@ -496,7 +508,7 @@ function penguinR(o,dress){const q='r'+(++PID)+'_',u=id=>`url(#${q}${id})`;
   const mapSvg=map?`<g transform="rotate(-8 156 150)"><path d="M124 128l20-5 20 5 20-5v40l-20 5-20-5-20 5z" fill="#f2e9cc" stroke="#bfae80" stroke-width="1.2"/><path d="M144 123v40M164 128v40" stroke="#d3c597" stroke-width="1.2"/><path d="M128 150q12-12 22-4t26-6" stroke="#3a9df2" stroke-width="2.2" fill="none"/><path d="M132 160q16-5 26 0t22-7" stroke="#6aa85a" stroke-width="1.8" fill="none"/><circle cx="160" cy="141" r="3" fill="#e8452c"/></g><ellipse cx="128" cy="155" rx="5" ry="4" fill="${coat?cc[1]:'#2a2f37'}"/>`:'';
   const snow=o.snow?'<g fill="#fff"><circle cx="118" cy="40" r="2.2"/><circle cx="136" cy="38" r="1.8"/><circle cx="96" cy="120" r="2"/><circle cx="88" cy="150" r="1.6"/><circle cx="150" cy="96" r="1.6"/></g>':'';
   const wet=o.rain&&!umb?'<g fill="#bfe3ff" opacity=".8"><ellipse cx="120" cy="44" rx="1.4" ry="2.4"/><ellipse cx="94" cy="132" rx="1.2" ry="2.2"/><ellipse cx="160" cy="150" rx="1.2" ry="2.2"/></g>':'';
-  return `<svg viewBox="${umb?'26 -40 204 318':'40 6 190 272'}" aria-hidden="true">${defs}
+  return `<svg viewBox="${umb?'8 -40 222 318':'40 6 190 272'}" aria-hidden="true">${defs}
   <ellipse cx="120" cy="268" rx="64" ry="9" fill="${u('sh')}"/>${umbrella}${shoes}
   <path d="${SIL}" fill="${u('bk')}"/>
   <g clip-path="url(#${q}K)"><path d="${HEAD}" fill="${u('hd')}"/><path d="${FRONT}" fill="${u('fr')}"/><path d="${FRONT}" fill="${u('fs')}"/>
@@ -507,7 +519,7 @@ function penguinR(o,dress){const q='r'+(++PID)+'_',u=id=>`url(#${q}${id})`;
   <path d="M123 56C116 64 116 78 122 90C129 86 134 76 132 64C131 59 127 56 123 56Z" fill="${u('ea')}"/>
   ${scarf}${mapSvg}${flip}${handle}
   <path d="M154 56C172 58 189 66 204 80C188 76 171 72 154 70Z" fill="#101114"/><path d="M155 70C171 72 186 76 202 82C187 85 171 81 157 77Z" fill="${u('lm')}"/><path d="M158 60C170 62 182 66 194 74" stroke="#fff" stroke-opacity=".18" stroke-width="1.2" fill="none"/>
-  <circle cx="141" cy="56" r="3.6" fill="#2a1a12"/><circle cx="141" cy="56" r="2.4" fill="#050505"/><circle cx="142.2" cy="54.8" r=".9" fill="#fff" opacity=".85"/>
+  <path d="M74 170C72 134 82 106 100 88" stroke="#9fb3d6" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="141" cy="56" r="4.6" fill="#3a2a20" opacity=".55"/><circle cx="141" cy="56" r="3.6" fill="#2a1a12"/><circle cx="141" cy="56" r="2.4" fill="#050505"/><circle cx="142.2" cy="54.8" r=".9" fill="#fff" opacity=".85"/>
   <path d="M110 46C116 38 126 35 136 36" stroke="#5a6270" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
   ${hat}${shades}${snow}${wet}</svg>`}
 function penguinC(o,big=1){const q='p'+(++PID)+'_',u=id=>`url(#${q}${id})`;
@@ -738,7 +750,7 @@ async function accuCities0(){
   return out}
 const ACL={temp:{v:c=>c.t,lab:c=>r0(c.t)+'°',col:c=>tCol(c.t)},wind:{v:c=>c.ws,lab:c=>r0(c.ws)+' קמ״ש',col:()=>'#4fc1c6'},hum:{v:c=>c.hum,lab:c=>r0(c.hum)+'%'},cloud:{v:c=>c.cl,lab:c=>r0(c.cl)+'%'},uv:{v:c=>c.uv,lab:c=>r1(c.uv)},
   rain:{v:c=>c.cl,lab:c=>(c.pr>0?r1(c.pr)+' מ״מ · ':'')+c.ph}};
-const ACC_RAIN=[[.05,[155,226,245,0]],[.3,[155,226,245,120]],[1,[58,157,242,165]],[3,[26,79,214,190]],[8,[247,228,99,205]],[16,[232,69,44,215]]];
+const ACC_RAIN=[[.05,[160,230,250,0]],[.15,[160,230,250,70]],[.4,[120,205,245,125]],[1,[66,160,240,160]],[2,[40,110,225,180]],[4,[30,70,200,195]],[7,[120,200,90,200]],[10,[247,228,99,208]],[16,[243,150,52,215]],[25,[232,69,44,222]],[40,[190,60,180,228]]];
 const cityList=()=>Object.entries(AKEYS).map(([nm,k])=>{const c=CITIES.find(x=>x[0]===nm)||(nm==='גבעת עדה'?[nm,32.522,34.995,0]:null);return c?{nm,k,la:c[1],lo:c[2],eu:c[3]===2}:null}).filter(Boolean);
 function viewCities(){const all=cityList();return map.getZoom()>=6?all.filter(c=>!c.eu):all}
 async function cityHourly(c){return memo('h'+c.k,async()=>{const p=await aCall('widgets-hourly-claude',{locationKey:c.k,unit:'metric',lang:'he'},84e4),H=(p&&p.hourlyForecast)||[];if(!H.length)throw 0;
@@ -1078,11 +1090,11 @@ function gAt(arr,la,lo,g=gdat){const n=g.n;let fy=Math.max(0,Math.min(n-1,(la-g.
 function cloudAt(la,lo,f=fi){const dla=-f*.012,dlo=f*.045;let v=0;for(const p of puffs){const y=la-p.la-dla,x=(lo-p.lo-dlo)*.85,r=p.r*2;const e=(y*y+x*x)/(r*r);if(e<5)v+=p.w*Math.exp(-e)}return Math.min(1,v*.55)}
 function rainAt(la,lo,f=fi){const dla=-f*.012,dlo=f*.045;let v=0;for(const p of puffs){const y=la-p.la-dla,x=(lo-p.lo-dlo)*.85;const e=(y*y+x*x)/(p.r*p.r);if(e<6)v+=p.w*Math.exp(-e)}return v>.05?v*.42*(.62+.75*fbm((lo-dlo)*16,(la-dla)*16)):0}
 let TB=new Float32Array(1);let rafF=0;const offc=document.createElement('canvas');
-function drawField(){if(rafF)return;rafF=requestAnimationFrame(()=>{rafF=0;paint()})}
-function paint(){if(!fld)return;const sz=map.getSize();fld._tl=ccv._tl=map.containerPointToLatLng([0,0]);fld._z=ccv._z=map.getZoom();L.DomUtil.setPosition(fld,map.containerPointToLayerPoint([0,0]));fld.width=sz.x;fld.height=sz.y;fld.style.width=sz.x+'px';fld.style.height=sz.y+'px';
+function drawField(){if(rafF)return;rafF=requestAnimationFrame(()=>{rafF=0;const t0=performance.now();paint();window._wxPaintMs=performance.now()-t0})}
+function paint(){if(!fld)return;const sz=map.getSize();fld._tl=ccv._tl=map.containerPointToLatLng([0,0]);fld._z=ccv._z=map.getZoom();L.DomUtil.setPosition(fld,map.containerPointToLayerPoint([0,0]));const dp=DPR();fld.width=sz.x*dp;fld.height=sz.y*dp;fctx.setTransform(dp,0,0,dp,0,0);fld.style.width=sz.x+'px';fld.style.height=sz.y+'px';
   const mode=(accu&&gdat&&gdat.kind==='arain'&&(layer==='rain'||layer==='bolt'))?'arain':layer==='rain'?(isDemoR&&puffs.length?'rain':''):(gdat&&gdat.layer===layer?layer:'');
   fld.classList.toggle('soft',mode==='rain'||mode==='arain'||mode==='warn'||mode==='cloud'||mode==='dust');paintClouds();if(!mode)return;
-  const st=mode==='temp'?3:4,w=Math.ceil(sz.x/st)+1,h=Math.ceil(sz.y/st)+1;if(mode==='temp'&&TB.length<w*h)TB=new Float32Array(w*h);offc.width=w;offc.height=h;const oc=offc.getContext('2d'),im=oc.createImageData(w,h),D=im.data;
+  const st=2,w=Math.ceil(sz.x/st)+1,h=Math.ceil(sz.y/st)+1;if(mode==='temp'&&TB.length<w*h)TB=new Float32Array(w*h);offc.width=w;offc.height=h;const oc=offc.getContext('2d'),im=oc.createImageData(w,h),D=im.data;
   const lo0=map.containerPointToLatLng([0,0]).lng,lo1=map.containerPointToLatLng([sz.x,0]).lng;
   for(let y=0;y<h;y++){const la=map.containerPointToLatLng([0,y*st]).lat;for(let x=0;x<w;x++){const lo=lo0+(lo1-lo0)*(x*st/sz.x);let c=null;
     if(mode==='arain')c=ramp(ACC_RAIN,gAt(gdat.g,la,lo));else if(mode==='rain')c=ramp(RAMP,rainAt(la,lo));else if(mode==='temp'){const tv=gAt(gdat.temp,la,lo),cq=gdat.cov?gAt(gdat.cov,la,lo):1;TB[y*w+x]=cq>.5?tv:NaN;c=tRGB(tv);c=[c[0],c[1],c[2],150*cq]}else if(mode==='wind')c=ramp(WINDR,gAt(gdat.ws,la,lo));else if(GL[mode])c=ramp(GL[mode].r,gAt(gdat.g,la,lo));else c=ramp(STORMR,gAt(gdat.sc,la,lo));
@@ -1102,14 +1114,15 @@ function paint(){if(!fld)return;const sz=map.getSize();fld._tl=ccv._tl=map.conta
         if(p.length>=4){fctx.moveTo(p[0]*st,p[1]*st);fctx.lineTo(p[2]*st,p[3]*st)}if(p.length===8){fctx.moveTo(p[4]*st,p[5]*st);fctx.lineTo(p[6]*st,p[7]*st)}}
       fctx.stroke()});fctx.setLineDash([])}}
 const offc2=document.createElement('canvas');
-function paintClouds(){if(!ccv)return;const sz=map.getSize();L.DomUtil.setPosition(ccv,map.containerPointToLayerPoint([0,0]));ccv.width=sz.x;ccv.height=sz.y;ccv.style.width=sz.x+'px';ccv.style.height=sz.y+'px';
+const DPR=()=>Math.min(2,window.devicePixelRatio||1);
+function paintClouds(){if(!ccv)return;const sz=map.getSize(),dp=DPR();L.DomUtil.setPosition(ccv,map.containerPointToLayerPoint([0,0]));ccv.width=sz.x*dp;ccv.height=sz.y*dp;cctx.setTransform(dp,0,0,dp,0,0);ccv.style.width=sz.x+'px';ccv.style.height=sz.y+'px';
   if(!((layer==='rain'||layer==='bolt')&&(isDemoR&&puffs.length||cgrid)&&(layer==='rain'||accu)))return;
-  const st=4,w=Math.ceil(sz.x/st)+1,h=Math.ceil(sz.y/st)+1;offc2.width=w;offc2.height=h;const oc=offc2.getContext('2d'),im=oc.createImageData(w,h),D=im.data,sx=isDemoR?fi*.045:0,sy=isDemoR?fi*.012:0;
+  const st=3,w=Math.ceil(sz.x/st)+1,h=Math.ceil(sz.y/st)+1;offc2.width=w;offc2.height=h;const oc=offc2.getContext('2d'),im=oc.createImageData(w,h),D=im.data,sx=isDemoR?fi*.045:0,sy=isDemoR?fi*.012:0;
   const lo0=map.containerPointToLatLng([0,0]).lng,lo1=map.containerPointToLatLng([sz.x,0]).lng;
   for(let y=0;y<h;y++){const la=map.containerPointToLatLng([0,y*st]).lat;for(let x=0;x<w;x++){const lo=lo0+(lo1-lo0)*(x*st/sz.x);
     const cc=isDemoR?cloudAt(la,lo):gAt(cgrid.cc,la,lo,cgrid)/100;
-    const n=fbm((lo-sx)*2.6,(la+sy)*2.6);let a=cc*1.35-(1-n)*.45;if(a<=0)continue;a=Math.min(1,a);const g=Math.round(250-a*80),k=(y*w+x)*4;D[k]=g;D[k+1]=g+2;D[k+2]=Math.min(255,g+10);D[k+3]=Math.round(70+a*175)}}
-  oc.putImageData(im,0,0);cctx.imageSmoothingEnabled=true;cctx.drawImage(offc2,0,0,w*st,h*st)}
+    const n=fbm((lo-sx)*2.6,(la+sy)*2.6);let a=cc*1.35-(1-n)*.45;if(a<=0)continue;a=Math.min(1,a);const sh=(n-fbm((lo-sx)*2.6+.05,(la+sy)*2.6-.05))*900;const g=Math.max(120,Math.min(255,Math.round(246-a*78+sh))),k=(y*w+x)*4;D[k]=g;D[k+1]=Math.min(255,g+3);D[k+2]=Math.min(255,g+12);D[k+3]=Math.round(60+Math.pow(a,.8)*185)}}
+  oc.putImageData(im,0,0);cctx.imageSmoothingEnabled=true;cctx.imageSmoothingQuality='high';cctx.drawImage(offc2,0,0,w*st,h*st)}
 function peaks(vals,n,thr,max){const pk=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=vals[i*n+j];if(v<thr)continue;let top=true;
   for(let a=-2;a<=2&&top;a++)for(let c=-2;c<=2;c++){if(!a&&!c)continue;const ii=i+a,jj=j+c;if(ii<0||jj<0||ii>=n||jj>=n)continue;const w=vals[ii*n+jj];if(w>v||(w===v&&(a<0||(a===0&&c<0)))){top=false;break}}
   if(top)pk.push([v,i,j])}return pk.sort((x,y)=>y[0]-x[0]).slice(0,max)}
@@ -1243,7 +1256,7 @@ const LEG={rain:'<div class="lgr"><span>קל</span><div class="lg" style="backgr
   wind:'<div class="lgr"><div class="lg" style="background:linear-gradient(to left,rgba(79,193,198,.5),#5aa0eb,#9678eb,#d764d2,#f05a64)"></div></div><div class="lgt"><span>5</span><span>20</span><span>32</span><span>45</span><span>65 קמ״ש</span></div>',
   bolt:'<div class="lgr"><span class="sw"><svg width="22" height="20" viewBox="0 0 64 58"><path d="M15 38a11 11 0 0 1-1-22A15 15 0 0 1 43 12a11 11 0 0 1 5 26z" fill="#3d4262"/><path d="M34 32l-10 14h7l-4 12 13-17h-7l4-9z" fill="#f7e463"/></svg>ענן סערה</span><span>חלש</span><div class="lg" style="background:linear-gradient(to left,rgba(143,122,168,.5),#c04fd0,#f79634,#f7e463)"></div><span>חזק</span></div><div class="lgt"><span>קווים: צהוב נמוך · כתום בינוני · אדום גבוה</span></div>'};
 function setLayer(l){if(!LEG[l]&&GL[l])LEG[l]=genLeg(l)+({warn:'<div class="lgt"><span>הצפות, שלג כבד, עומס חום, רוח חזקה וקרה · 3 ימים</span></div>',uv:'<div class="lgt"><span>0</span><span>3</span><span>6</span><span>8</span><span>11+</span></div>',dust:'<div class="lgt"><span>מיקרוגרם למטר מעוקב</span></div>',snow:'<div class="lgt"><span>סך הכול ב־3 ימים</span></div>',cloud:'',hum:'<div class="lgt"><span>0%</span><span>30%</span><span>55%</span><span>80%</span><span>100%</span></div>'}[l]||'');layer=l;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.l===l));
-  $('#legend').innerHTML=accu&&l==='rain'?'<div class="lgr"><span>קל</span><div class="lg" style="background:linear-gradient(to left,#9be2f5,#3a9df2,#1a4fd6,#f7e463,#e8452c)"></div><span>חזק</span></div><div class="lgt"><span>תחזית גשם לפי שעות · מ״מ בשעה · ▶ להנפשה</span></div>':accu&&l==='bolt'?'<div class="lgr"><span>קל</span><div class="lg" style="background:linear-gradient(to left,#9be2f5,#3a9df2,#1a4fd6,#f7e463,#e8452c)"></div><span>חזק</span></div><div class="lgt"><span>עננים, גשם וענני ברקים · 12 השעות הקרובות</span></div>':LEG[l];$('#radarBar').style.display=l==='rain'?'flex':'none';
+  $('#legend').innerHTML=accu&&l==='rain'?'<div class="lgr"><span>0.2</span><div class="lg" style="background:linear-gradient(to left,#a0e6fa,#42a0f0,#1e46c8,#78c85a,#f7e463,#f39634,#e8452c,#be3cb4)"></div><span>40 מ״מ</span></div><div class="lgt"><span>תחזית גשם לפי שעות · מ״מ בשעה · ▶ להנפשה</span></div>':accu&&l==='bolt'?'<div class="lgr"><span>קל</span><div class="lg" style="background:linear-gradient(to left,#9be2f5,#3a9df2,#1a4fd6,#f7e463,#e8452c)"></div><span>חזק</span></div><div class="lgt"><span>עננים, גשם וענני ברקים · 12 השעות הקרובות</span></div>':LEG[l];$('#radarBar').style.display=l==='rain'?'flex':'none';
   if(!map)return;
   if(grid){grid.remove();grid=null}gdat=null;$('#bsum')&&$('#bsum').remove();$('#map').classList.toggle('vals',accu||l==='temp'||l==='wind'||!!GL[l]);
   if(accu){setPlay(false);fLayers.forEach(x=>map.removeLayer(x));if(rainG)rainG.remove();if(l!=='rain'&&l!=='bolt')cgrid=null;drawField();loadAccuGrid(l)}
@@ -1355,6 +1368,44 @@ function renderToday(){const h=W&&W.hourly,d=W&&W.daily;if(!h||!h.time||!h.time.
   $('#tdSrc').textContent=accu?'לפי התחזית של AccuWeather לנקודה שבחרת':'לפי Open-Meteo (מודלים של שירותים מטאורולוגיים)'}
 {const _rn=render;render=function(){_rn();try{renderToday()}catch(e){console.error('today',e)}try{const ac=$('#alCard');if(ac)ac.hidden=!!ac.querySelector('.alok')}catch(e){}}}
 {const ac=$('#alCard'),td=$('#tdCard'),hs=$('#hours').closest('section');if(ac&&td&&hs){ac.before(td);ac.before(hs)}}
+
+// ---------- events worth seeing ----------
+const ASTRO=[
+ {d:'2026-12-22',e:'🌠',t:'מטר מטאורים אורסידים',w:'לילה שבין 21 ל־22 בדצמבר',x:'מטר חלש, כ־5 מטאורים בשעה. מסתכלים צפונה, הרחק מאורות העיר.',c:'#c79bff'},
+ {d:'2027-01-04',e:'🌠',t:'מטר מטאורים קוודרנטידים',w:'לפנות בוקר, 4 בינואר, בערך 04:00–06:00',x:'אחד המטרים החזקים בשנה, עם כדורי אש בהירים. השנה הירח כמעט לא מפריע.',c:'#c79bff'},
+ {d:'2027-05-06',e:'🌠',t:'מטר מטאורים אטא־אקוארידים',w:'לפנות בוקר, סביב 6 במאי',x:'שאריות של השביט האלי. רואים הכי טוב בשעה שלפני הזריחה.',c:'#c79bff'},
+ {d:'2027-08-02',e:'🌘',t:'ליקוי חמה חלקי גדול בישראל',w:'2 באוגוסט, בערך 11:40–14:15, שיא סביב 13:00',x:'הירח יסתיר כ־80% מהשמש. אסור להסתכל בלי משקפי ליקוי תקניים!',c:'#ffb54a'},
+ {d:'2027-08-12',e:'🌠',t:'מטר מטאורים פרסאידים',w:'לילה שבין 12 ל־13 באוגוסט',x:'המטר הפופולרי של הקיץ. השנה הירח די מלא ומחליש את המטאורים החלשים.',c:'#c79bff'}];
+const MP=29.530588853,mAge=t=>(((t-Date.UTC(2000,0,6,18,14))/864e5)%MP+MP)%MP,mIll=t=>(1-Math.cos(2*Math.PI*mAge(t)/MP))/2;
+function moonEvents(){const out=[],now=Date.now(),a=mAge(now),toFull=((MP/2-a)%MP+MP)%MP,toNew=MP-a;
+  const fd=new Date(now+toFull*864e5),nd=new Date(now+toNew*864e5),f=d=>d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  if(toFull<10)out.push({ts:fd.getTime(),e:'🌕',t:'ירח מלא',w:f(fd),x:'הכי יפה ממש בזריחת הירח, כשהוא נראה גדול וכתום מעל האופק המזרחי.',c:'#ffe27a',k:'אסטרונומיה'});
+  if(toNew<10)out.push({ts:nd.getTime(),e:'🌑',t:'ירח חדש: שמיים הכי חשוכים',w:'סביב '+f(nd),x:'הזמן הכי טוב בחודש לראות את שביל החלב, הרחק מאורות.',c:'#9aa6d1',k:'אסטרונומיה'});
+  return out}
+function wxEvents(){const h=W.hourly,d=W.daily,out=[],T=h.time,now=i0;const cl=j=>{const m=A(h,'cloud_cover_mid')[j],hi=A(h,'cloud_cover_high')[j],lo=A(h,'cloud_cover_low')[j];return m!=null||hi!=null?{lo:lo||0,up:Math.max(m||0,hi||0)}:{lo:(lo||0)*.5,up:lo||0}};
+  const when=t=>{const dd=t.slice(0,10),td=String(T[now]).slice(0,10);const day=dd===td?'היום':(new Date(dd+'T12:00')-new Date(td+'T12:00'))/864e5===1?'מחר':dayName(dd);return day+' ב־'+t.slice(11,16)};
+  // colourful sunset
+  (d.sunset||[]).slice(0,3).forEach(ss=>{if(!ss)return;const key=String(ss).slice(0,13);const j=T.findIndex(t=>t.slice(0,13)===key);if(j<now||j<0)return;const c=cl(j),pp=A(h,'precipitation_probability')[j]||0;
+    if(c.up>=25&&c.up<=80&&c.lo<55&&pp<35)out.push({ts:Date.parse(T[j]),e:'🌅',t:'שקיעה צבעונית צפויה',w:when(String(ss).slice(0,16)),x:'עננים גבוהים בכמות נכונה נצבעים בכתום ובוורוד אחרי שהשמש יורדת. כדאי להישאר עוד 10 דקות אחרי השקיעה.',c:'#ff9a5a',k:'תחזית'})});
+  // rainbow
+  for(let j=now;j<Math.min(T.length,now+48);j++){const hr=+T[j].slice(11,13),pp=A(h,'precipitation_probability')[j]||0,c=cl(j),day=A(h,'is_day')[j];
+    if(day&&(hr<=10||hr>=14)&&pp>=30&&pp<=85&&c.lo<85){out.push({ts:Date.parse(T[j]),e:'🌈',t:'סיכוי לקשת בענן',w:when(T[j]),x:'כשיש ממטרים והשמש מציצה. עומדים עם הגב לשמש ומסתכלים לכיוון הגשם.',c:'#7fd3ff',k:'תחזית'});break}}
+  // lightning show (night)
+  for(let j=now;j<Math.min(T.length,now+48);j++){const day=A(h,'is_day')[j];if(!day&&(h.weather_code[j]>=95||(A(h,'cape')[j]||0)>=900)){out.push({ts:Date.parse(T[j]),e:'⚡',t:'מופע ברקים בלילה',w:when(T[j]),x:'צופים רק מבפנים, דרך חלון. אם שומעים רעם, הברק קרוב.',c:'#f7e463',k:'תחזית'});break}}
+  // fog
+  for(let j=now;j<Math.min(T.length,now+36);j++){const hr=+T[j].slice(11,13);if((h.weather_code[j]===45||h.weather_code[j]===48)&&hr>=5&&hr<=9){out.push({ts:Date.parse(T[j]),e:'🌫️',t:'ערפל בוקר',w:when(T[j]),x:'נוף קסום בשדות ובעמקים. בכביש נוהגים לאט ועם אורות.',c:'#b9c3e6',k:'תחזית'});break}}
+  // stars
+  for(let j=now;j<Math.min(T.length,now+48);j++){const hr=+T[j].slice(11,13);if(hr!==22)continue;const c=cl(j),il=mIll(Date.parse(T[j]));
+    if(c.lo+c.up<25&&il<.45&&(A(h,'precipitation_probability')[j]||0)<20&&h.weather_code[j]<45){out.push({ts:Date.parse(T[j]),e:'✨',t:'לילה מעולה לכוכבים',w:when(T[j]),x:'שמיים בהירים והירח חלש. רחוק מאורות אפשר לראות אלפי כוכבים.',c:'#c79bff',k:'תחזית'});break}}
+  // snow
+  (d.snowfall_sum||[]).slice(0,4).forEach((v,k)=>{if((v||0)>=.5&&!out.some(o=>o.e==='❄️'))out.push({ts:Date.parse(d.time[k]+'T09:00'),e:'❄️',t:'שלג!',w:k===0?'היום':k===1?'מחר':dayName(d.time[k]),x:`צפויים כ־${r1(v)} ס״מ שלג. לבדוק את מצב הכבישים לפני שיוצאים.`,c:'#bed2ff',k:'תחזית'})});
+  return out}
+function renderEvents(){let ev=[];try{ev=wxEvents()}catch(e){console.error('ev',e)}ev=ev.concat(moonEvents());
+  const now=Date.now();ASTRO.forEach(a=>{const ts=Date.parse(a.d+'T12:00');if(ts>now-864e5&&ts<now+250*864e5)ev.push({...a,ts,k:'אסטרונומיה'})});
+  ev.sort((a,b)=>a.ts-b.ts);const wx=ev.filter(e=>e.k==='תחזית'),as=ev.filter(e=>e.k!=='תחזית');const list=wx.slice(0,3).concat(as.slice(0,Math.max(2,5-Math.min(3,wx.length))));
+  $('#evL').innerHTML=list.map(e=>`<div class="ev" style="--c:${e.c}"><div class="ei">${e.e}</div><div><b>${esc(e.t)}<span class="tg">${e.k}</span></b><div class="w">${esc(e.w)}</div><small>${esc(e.x)}</small></div></div>`).join('')||'<div class="alok"><i></i>אין כרגע אירוע מיוחד באופק.</div>'}
+{const _rn2=render;render=function(){_rn2();try{renderEvents()}catch(e){console.error('events',e)}}}
+{const ev=$('#evCard'),hs=$('#hours').closest('section');if(ev&&hs)hs.after(ev)}
 let lastUp=Date.now();
 function refreshAll(){lastUp=Date.now();for(const k in MEMO)delete MEMO[k];if(accu){loadAccu().then(()=>{if(map&&view==='map')loadAccuGrid(layer)})}else{loadWeather();loadRadar();if(layer!=='rain')loadGrid()}}
 setInterval(refreshAll,15*60*1000);
