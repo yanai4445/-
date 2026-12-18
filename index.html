@@ -145,6 +145,20 @@ body.nodata #fxBtn{display:none}body.accu .tab[data-l=dust],body.accu .tab[data-
 .alr b{display:block;font-size:16px}.alr small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.alr .lv{font-size:12px;font-weight:700;color:#0b1433;background:var(--c);border-radius:8px;padding:2px 8px;white-space:nowrap}
 .alok{display:flex;align-items:center;gap:10px;color:#cfd7ff;font-size:15px}.alok i{width:12px;height:12px;border-radius:50%;background:#4fc1c6;flex:none}
 </style>
+<style>
+#tdCard .tdl{font-size:16.5px;line-height:1.5;margin:0 0 12px;color:#eef1ff}
+.tdb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tdb>div{background:var(--card2);border-radius:16px;padding:9px 4px 10px;text-align:center;position:relative}
+.tdb>div.cur{background:linear-gradient(#4fc1c626,#4fc1c608);box-shadow:inset 0 0 0 1px #4fc1c655}
+.tdb>div.tm{background:linear-gradient(#f7c94818,transparent);box-shadow:inset 0 0 0 1px #f7c94833}
+.tdb .n{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}.tdb .cur .n{color:#4fc1c6}.tdb .tm .n{color:#ffd27a}
+.tdb svg.wi{width:38px;height:38px;display:block;margin:4px auto 2px}
+.tdb b{font-size:17px;display:block;white-space:nowrap}.tdb b small{font-size:13px;color:var(--mut);font-weight:500}
+.tdb .r{font-size:11.5px;color:#9be2f5;margin-top:3px;min-height:15px;white-space:nowrap}.tdb .r.no{color:#6f7cab}
+.tdsrc{font-size:11.5px;color:var(--mut);margin-top:10px}
+</style>
+<section class="card" id="tdCard"><h2><span class="hi" style="background:#ffd27a33"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span id="tdTitle">היום בקצרה</span></h2>
+<p class="tdl" id="tdTxt"></p><div class="tdb" id="tdB"></div><div class="tdsrc" id="tdSrc"></div></section>
 <section class="card" id="alCard"><h2><span class="hi" style="background:#f3963433"><svg viewBox="0 0 24 24" fill="none" stroke="#f39634" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>התרעות ל־3 הימים הקרובים</h2><div class="al" id="alerts"></div><p class="note">ההתרעות מחושבות מהתחזית. התרעות רשמיות מפרסם השירות המטאורולוגי.</p></section><style>
 .verdict{display:flex;align-items:center;gap:12px}
 .vdot{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
@@ -742,10 +756,15 @@ async function prog(pre,f){const vc=viewCities(),now=Date.now(),ok=c=>HD[pre+c.k
   if(!miss.length)return have.map(c=>HD[pre+c.k].v);return pool(vc.filter(c=>!bad(c)),c=>ok(c)?HD[pre+c.k].v:run(c))}
 async function accuHourlyAll(){return prog('h',cityHourly)}
 async function accuDailyAll(){return prog('d',cityDaily)}
-function idwGrid(cs,get){const b=map.getBounds().pad(.25),n=16,S=b.getSouth(),N=b.getNorth(),Wl=b.getWest(),E=b.getEast(),dy=(N-S)/n,dx=(E-Wl)/n,vals=[],R=Math.max(.45,(E-Wl)/9);
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const la=S+dy*(i+.5),lo=Wl+dx*(j+.5);let sw=0,sv=0,md=1e9;cs.forEach(c=>{const v=get(c);if(v==null||isNaN(v))return;const d0=Math.hypot(c.la-la,(c.lo-lo)*Math.cos(la*Math.PI/180));md=Math.min(md,d0);const d=d0+R*.1,w=1/(d*d*d);sw+=w;sv+=w*v});
-    const f=md<R?1:md<2*R?(2*R-md)/R:0;vals.push(sw?sv/sw*f:0)}
-  return{n,S,N,W:Wl,E,dy,dx,vals}}
+const GC=new Map();
+function idwGrid(cs,get,key){const ck=key?key+'|'+cs.map(c=>c.k+':'+((HD['h'+c.k]||HD['d'+c.k]||{}).t||0)).sort().join(','):null;if(ck&&GC.has(ck))return GC.get(ck);
+  const las=cs.map(c=>c.la),los=cs.map(c=>c.lo),eu=cs.some(c=>c.eu),pad=eu?4:1.6;
+  const S=Math.min(...las)-pad,N=Math.max(...las)+pad,Wl=Math.min(...los)-pad,E=Math.max(...los)+pad,n=Math.min(150,Math.max(40,Math.ceil(Math.max(N-S,E-Wl)/.06))),dy=(N-S)/n,dx=(E-Wl)/n,vals=new Array(n*n),cv=new Float32Array(n*n),amt=!key||/^(pr|cl|d)/.test(key);
+  const pts=cs.map(c=>({la:c.la,lo:c.lo,R:c.eu?3.2:.55,v:get(c)})).filter(p=>p.v!=null&&!isNaN(p.v));
+  for(let a=0;a<n;a++){const la=S+dy*(a+.5),cl=Math.cos(la*Math.PI/180);for(let b=0;b<n;b++){const lo=Wl+dx*(b+.5);let sw=0,sv=0,cov=0;
+    for(const p of pts){const d=Math.hypot(p.la-la,(p.lo-lo)*cl)/p.R,w=1/Math.pow(d+.12,3);sw+=w;sv+=w*p.v;const f=d<1?1:d<2?2-d:0;if(f>cov)cov=f}
+    cv[a*n+b]=cov;vals[a*n+b]=sw?(amt?sv/sw*cov:sv/sw):0}}
+  const g={n,S,N,W:Wl,E,dy,dx,vals,cov:amt?null:cv};if(ck){if(GC.size>80)GC.clear();GC.set(ck,g)}return g}
 const MAJ=['תל אביב','ירושלים','חיפה','באר שבע','אילת','טבריה','מצפה רמון'];
 const showC=c=>{const z=map.getZoom();return c.eu?z<=6:(z>=8||MAJ.includes(c.nm)||c.nm===place.name||(z<=6&&['תל אביב','ירושלים','אילת','חיפה'].includes(c.nm))||['קהיר','ניקוסיה','ביירות','עמאן','דמשק'].includes(c.nm))};
 function chip(c,html,col){L.marker([c.la,c.lo],{interactive:false,icon:L.divIcon({className:'cv',iconSize:[0,0],html:`<div style="--c:${col}">${html}<i>${esc(c.nm)}</i></div>`})}).addTo(grid)}
@@ -753,7 +772,7 @@ function stormIcon(c,tp){const big=tp>=50,z=big?44:34;L.marker([c.la,c.lo],{inte
 let accH=[];
 function mapLoading(on){let e=$('#mload');if(on){if(!e){e=document.createElement('div');e.id='mload';e.className='bsum';e.style.top='auto';e.style.bottom='52px';e.style.right='auto';e.style.left='50%';e.style.transform='translateX(-50%)';e.style.borderColor='#4fc1c6';e.textContent='טוען נתונים מ־AccuWeather…';$('#mapBox').appendChild(e)}}else if(e)e.remove()}
 function rainStormFrame(i,maxMode){if(!accH.length)return;const at=c=>maxMode?{pr:Math.max(...c.pr),tp:Math.max(...c.tp),cl:c.cl.reduce((a,b)=>a+b,0)/c.cl.length,pp:Math.max(...c.pp),ic:c.ic[0],dl:c.dl[0]}:{pr:c.pr[i]||0,tp:c.tp[i]||0,cl:c.cl[i]||0,pp:c.pp[i]||0,ic:c.ic[i],dl:c.dl[i]};
-  const g=idwGrid(accH,c=>at(c).pr),gc=idwGrid(accH,c=>at(c).cl);gdat={layer,kind:'arain',...g,g:g.vals};cgrid={n:gc.n,S:gc.S,W:gc.W,dy:gc.dy,dx:gc.dx,cc:gc.vals};
+  const fk=layer+(maxMode?'M':i),g=idwGrid(accH,c=>at(c).pr,'pr'+fk),gc=idwGrid(accH,c=>at(c).cl,'cl'+fk);gdat={layer,kind:'arain',...g,g:g.vals};cgrid={n:gc.n,S:gc.S,W:gc.W,dy:gc.dy,dx:gc.dx,cc:gc.vals};
   if(grid)grid.remove();grid=L.layerGroup();
   accH.filter(showC).forEach(c=>{const a=at(c);if(a.tp>=(maxMode?15:20))stormIcon(c,a.tp);
     chip(c,`<span style="width:20px;height:20px;display:inline-block">${ico(a2w(a.ic),a.dl)}</span><b>${a.pr>=.1?r1(a.pr)+' מ״מ':a.pp+'%'}</b>${a.tp>=15?`<b style="color:#f7e463">⚡${r0(a.tp)}%</b>`:''}`,a.tp>=30?'#f39634':a.pr>=.1?'#3a9df2':'#9aa6d1')});
@@ -767,14 +786,14 @@ async function loadAccuGrid0(l){if(!map)return;const want=l;$('#bsum')&&$('#bsum
     if(l==='bolt'){rainStormFrame(0,true);const top=hs.map(c=>({c,m:Math.max(...c.tp)})).filter(x=>x.m>=15).sort((a,b)=>b.m-a.m);
       const bs=document.createElement('div');bs.id='bsum';bs.className='bsum';bs.style.borderColor=top.length?(top[0].m>=50?'#e8452c':'#f39634'):'#4fc1c6';
       bs.textContent=top.length?'⚡ ברקים צפויים: '+top.slice(0,3).map(x=>`${x.c.nm} ${r0(x.m)}%`).join(' · '):'אין ברקים צפויים ב־12 השעות הקרובות';$('#mapBox').appendChild(bs);return}
-    if(l==='wind'){const g=idwGrid(hs,c=>c.ws[0]),gu=idwGrid(hs,c=>-c.ws[0]*Math.sin(c.wd[0]*Math.PI/180)),gv=idwGrid(hs,c=>-c.ws[0]*Math.cos(c.wd[0]*Math.PI/180));
+    if(l==='wind'){const g=idwGrid(hs,c=>c.ws[0],'ws'),gu=idwGrid(hs,c=>-c.ws[0]*Math.sin(c.wd[0]*Math.PI/180),'wu'),gv=idwGrid(hs,c=>-c.ws[0]*Math.cos(c.wd[0]*Math.PI/180),'wv');
       gdat={layer:'wind',...g,ws:g.vals,u:gu.vals,v:gv.vals,g:g.vals};if(grid)grid.remove();grid=L.layerGroup();
-      hs.filter(showC).forEach(c=>chip(c,`<b>${arrow(c.wd[0],'#4fc1c6',12)}${r0(c.ws[0])}</b>`,'#4fc1c6'));grid.addTo(map);drawField();startParts();return}
+      hs.filter(showC).forEach(c=>chip(c,`<b>${arrow(c.wd[0],'#4fc1c6',12)}${r0(c.ws[0])}</b>`,'#4fc1c6'));grid.addTo(map);drawField();if(!pRun)startParts();return}
     const get={temp:c=>c.tt[0],hum:c=>c.hm[0],cloud:c=>c.cl[0],uv:c=>c.uv[0]}[l],lab={temp:v=>r0(v)+'°',hum:v=>r0(v)+'%',cloud:v=>r0(v)+'%',uv:v=>r1(v)}[l];
-    const g=idwGrid(hs,get);gdat={layer:l,...g,g:g.vals,temp:g.vals};if(grid)grid.remove();grid=L.layerGroup();
+    const g=idwGrid(hs,get,'g'+l);gdat={layer:l,...g,g:g.vals,temp:g.vals};if(grid)grid.remove();grid=L.layerGroup();
     hs.filter(showC).forEach(c=>{const v=get(c);if(v==null)return;const col=l==='temp'?tCol(v):(GL[l]&&ramp(GL[l].r,v)?`rgb(${ramp(GL[l].r,v).slice(0,3).map(Math.round)})`:'#9aa6d1');chip(c,`<s></s><b>${lab(v)}</b>`,col)});
     grid.addTo(map);drawField();return}
-  if(l==='warn'||l==='snow'){const ds=await accuDailyAll();if(want!==layer)return;if(!ds.length){toast('אין נתונים לאזור הזה כרגע');return}const g=idwGrid(ds,c=>l==='warn'?c.hz.l:c.sn);gdat={layer:l,...g,g:g.vals,hz:[]};
+  if(l==='warn'||l==='snow'){const ds=await accuDailyAll();if(want!==layer)return;if(!ds.length){toast('אין נתונים לאזור הזה כרגע');return}const g=idwGrid(ds,c=>l==='warn'?c.hz.l:c.sn,'d'+l);gdat={layer:l,...g,g:g.vals,hz:[]};
     if(grid)grid.remove();grid=L.layerGroup();
     ds.filter(showC).forEach(c=>{if(l==='warn'){if(c.hz.l>=1)chip(c,`<s></s><b>${esc(c.hz.t)}</b>`,LV[Math.min(3,Math.floor(c.hz.l))][1])}else if(c.sn>=.2)chip(c,`<s></s><b>${r1(c.sn)} ס״מ</b>`,'#bed2ff')});
     if(l==='warn'){const top=ds.filter(c=>c.hz.l>=1).sort((a,b)=>b.hz.l-a.hz.l);const bs=document.createElement('div');bs.id='bsum';bs.className='bsum';bs.style.borderColor=top.length?LV[Math.min(3,Math.floor(top[0].hz.l))][1]:'#4fc1c6';
@@ -1004,7 +1023,7 @@ let ccv=null,cctx=null,cgrid=null,zT=null;
 function mapMsg(){const msg=$('#mapMsg');if(accu){msg.hidden=false;msg.textContent='לפי AccuWeather בערים · תחזית, לא רדאר';return}if(demo||cached){msg.hidden=false;msg.textContent='נתוני דוגמה · נתונים חיים בדפדפן עם אינטרנט'}else msg.hidden=true}
 function initMap(){
   if(!window.L){$('#mapMsg').hidden=false;$('#mapMsg').textContent='המפה לא נטענה';return}
-  map=L.map('map',{zoomControl:false,zoomAnimation:false}).setView([place.lat,place.lon],7);
+  map=L.map('map',{zoomControl:false,zoomAnimation:true,fadeAnimation:true}).setView([place.lat,place.lon],7);window._wxMap=map;
   if(window.GEO)L.geoJSON({type:'FeatureCollection',features:GEO.map(c=>({type:'Feature',properties:{n:c.n},geometry:{type:'MultiPolygon',coordinates:c.p.map(r=>[r])}}))},
     {interactive:false,style:f=>({color:'#4a5ca8',weight:1,fillColor:f.properties.n==='Israel'?'#22337a':'#1a275e',fillOpacity:1})}).addTo(map);
   const big=L.layerGroup().addTo(map),small=L.layerGroup();
@@ -1018,9 +1037,11 @@ function initMap(){
   fld=document.createElement('canvas');fld.className='fld leaflet-zoom-animated';map.getPane('field').appendChild(fld);fctx=fld.getContext('2d');
   pcv=document.createElement('canvas');pcv.className='pcv';map.getPane('field').appendChild(pcv);pctx=pcv.getContext('2d');
   pin=L.circleMarker([place.lat,place.lon],{radius:7,color:'#fff',weight:3,fillColor:'#e8452c',fillOpacity:1,interactive:false}).addTo(map);
+  const follow=()=>{[fld,ccv].forEach(cv=>{if(cv&&cv._tl)L.DomUtil.setTransform(cv,map.latLngToLayerPoint(cv._tl),map.getZoomScale(map.getZoom(),cv._z))})};
+  map.on('zoom',follow);map.on('zoomstart',()=>{if(pctx)pctx.clearRect(0,0,pcv.width,pcv.height)});
   map.on('zoomanim',e=>{const sc=map.getZoomScale(e.zoom);[fld,ccv].forEach(cv=>{if(cv&&cv._tl)L.DomUtil.setTransform(cv,map._latLngToNewLayerPoint(cv._tl,e.zoom,e.center),sc)});if(pctx)pctx.clearRect(0,0,pcv.width,pcv.height)});
   map.on('moveend zoomend resize viewreset',()=>{drawField();if(pRun)resetParts()});
-  map.on('moveend',()=>{clearTimeout(gT);gT=setTimeout(()=>{if(accu){loadAccuGrid(layer,true);return}if(layer!=='rain')loadGrid();else if(isDemoR)demoBadges();else liveBadges()},accu?60:450)});
+  map.on('moveend',()=>{clearTimeout(gT);gT=setTimeout(()=>{if(accu){loadAccuGrid(layer,true);return}if(layer!=='rain'){const vb=map.getBounds();if(gdat&&gdat.layer===layer&&gdat.z!=null&&Math.abs(map.getZoom()-gdat.z)<=1&&vb.getSouth()>=gdat.S&&vb.getNorth()<=gdat.N&&vb.getWest()>=gdat.W&&vb.getEast()<=gdat.E)return;loadGrid()}else if(isDemoR)demoBadges();else liveBadges()},accu?60:450)});
   map.on('click',e=>{if(!accu)pointInfo(e.latlng)});
 
   loadRadar()}
@@ -1029,16 +1050,16 @@ async function loadRadar(){if(!map||accu)return;
     fLayers.forEach(l=>map.removeLayer(l));isDemoR=false;
     frames=[...d.radar.past,...(d.radar.nowcast||[])];nowIdx=d.radar.past.length-1;
     fLayers=frames.map(f=>L.tileLayer(d.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5,pane:'radar'}));
-    if(layer==='rain')fLayers.forEach(l=>l.addTo(map));
     $('#frame').max=frames.length-1;showFrame(nowIdx);liveBadges();
-  }catch(e){demoRadar()}}
+  }catch(e){toast('הרדאר לא זמין כרגע. ננסה שוב בעדכון הבא.')}}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function demoRadar(){if(accu)return;fLayers.forEach(l=>map.removeLayer(l));fLayers=[];isDemoR=true;const R=rng(11);puffs=[];
   [[32.95,34.45,.2,1.5],[33.15,35.3,.16,1.1],[31.9,34.1,.19,.95],[31.6,34.9,.13,.7],[32.4,33.75,.15,1.05]].forEach(([la,lo,sz,amp])=>{
     for(let k=0;k<12;k++){const t=R()*2-1,u=(R()*2-1)*.45;puffs.push({la:la+t*sz*.5+u*sz*.4,lo:lo+t*sz*.6-u*sz*.3,r:(.05+R()*.08)*sz/.2,w:amp*(.35+R()*.75)})}});
   const now=Date.now();frames=[];for(let f=0;f<13;f++)frames.push({time:Math.round((now-(12-f)*6e5)/1000)});
   nowIdx=12;$('#frame').max=12;showFrame(12)}
-function showFrame(i){if(!frames.length)return;fi=i;if(accu){accuRainFrame();$('#frame').value=i;const t=accH[0]&&accH[0].t[i];$('#fTime').textContent=t?(i===0?'השעה הקרובה':t.slice(11,16)):'';return}if(isDemoR){drawField();demoBadges()}else fLayers.forEach((l,j)=>l.setOpacity(j===i?.8:0));$('#frame').value=i;
+function radarSync(){if(!map||accu||!fLayers.length)return;const on=layer==='rain',nx=(fi+1)%fLayers.length;fLayers.forEach((l,j)=>{const w=on&&(j===fi||j===nx);if(w&&!map.hasLayer(l))l.addTo(map);if(!w&&map.hasLayer(l))map.removeLayer(l);if(w)l.setOpacity(j===fi?.8:0)})}
+function showFrame(i){if(!frames.length)return;fi=i;if(accu){accuRainFrame();$('#frame').value=i;const t=accH[0]&&accH[0].t[i];$('#fTime').textContent=t?(i===0?'השעה הקרובה':t.slice(11,16)):'';return}if(isDemoR){drawField();demoBadges()}else radarSync();$('#frame').value=i;
   const tm=new Date(frames[i].time*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   $('#fTime').textContent=(isDemoR?'דוגמה ':'')+(i>nowIdx?tm+' תחזית':i===nowIdx?tm+' עכשיו':tm)}
 function setPlay(on){clearInterval(timer);timer=null;
@@ -1056,16 +1077,17 @@ function cloudAt(la,lo,f=fi){const dla=-f*.012,dlo=f*.045;let v=0;for(const p of
 function rainAt(la,lo,f=fi){const dla=-f*.012,dlo=f*.045;let v=0;for(const p of puffs){const y=la-p.la-dla,x=(lo-p.lo-dlo)*.85;const e=(y*y+x*x)/(p.r*p.r);if(e<6)v+=p.w*Math.exp(-e)}return v>.05?v*.42*(.62+.75*fbm((lo-dlo)*16,(la-dla)*16)):0}
 let TB=new Float32Array(1);let rafF=0;const offc=document.createElement('canvas');
 function drawField(){if(rafF)return;rafF=requestAnimationFrame(()=>{rafF=0;paint()})}
-function paint(){if(!fld)return;const sz=map.getSize();fld._tl=ccv._tl=map.containerPointToLatLng([0,0]);L.DomUtil.setPosition(fld,map.containerPointToLayerPoint([0,0]));fld.width=sz.x;fld.height=sz.y;fld.style.width=sz.x+'px';fld.style.height=sz.y+'px';
+function paint(){if(!fld)return;const sz=map.getSize();fld._tl=ccv._tl=map.containerPointToLatLng([0,0]);fld._z=ccv._z=map.getZoom();L.DomUtil.setPosition(fld,map.containerPointToLayerPoint([0,0]));fld.width=sz.x;fld.height=sz.y;fld.style.width=sz.x+'px';fld.style.height=sz.y+'px';
   const mode=(accu&&gdat&&gdat.kind==='arain'&&(layer==='rain'||layer==='bolt'))?'arain':layer==='rain'?(isDemoR&&puffs.length?'rain':''):(gdat&&gdat.layer===layer?layer:'');
   fld.classList.toggle('soft',mode==='rain'||mode==='arain'||mode==='warn'||mode==='cloud'||mode==='dust');paintClouds();if(!mode)return;
   const st=mode==='temp'?3:4,w=Math.ceil(sz.x/st)+1,h=Math.ceil(sz.y/st)+1;if(mode==='temp'&&TB.length<w*h)TB=new Float32Array(w*h);offc.width=w;offc.height=h;const oc=offc.getContext('2d'),im=oc.createImageData(w,h),D=im.data;
   const lo0=map.containerPointToLatLng([0,0]).lng,lo1=map.containerPointToLatLng([sz.x,0]).lng;
   for(let y=0;y<h;y++){const la=map.containerPointToLatLng([0,y*st]).lat;for(let x=0;x<w;x++){const lo=lo0+(lo1-lo0)*(x*st/sz.x);let c=null;
-    if(mode==='arain')c=ramp(ACC_RAIN,gAt(gdat.g,la,lo));else if(mode==='rain')c=ramp(RAMP,rainAt(la,lo));else if(mode==='temp'){const tv=gAt(gdat.temp,la,lo);TB[y*w+x]=tv;c=tRGB(tv);c=[c[0],c[1],c[2],150]}else if(mode==='wind')c=ramp(WINDR,gAt(gdat.ws,la,lo));else if(GL[mode])c=ramp(GL[mode].r,gAt(gdat.g,la,lo));else c=ramp(STORMR,gAt(gdat.sc,la,lo));
+    if(mode==='arain')c=ramp(ACC_RAIN,gAt(gdat.g,la,lo));else if(mode==='rain')c=ramp(RAMP,rainAt(la,lo));else if(mode==='temp'){const tv=gAt(gdat.temp,la,lo),cq=gdat.cov?gAt(gdat.cov,la,lo):1;TB[y*w+x]=cq>.5?tv:NaN;c=tRGB(tv);c=[c[0],c[1],c[2],150*cq]}else if(mode==='wind')c=ramp(WINDR,gAt(gdat.ws,la,lo));else if(GL[mode])c=ramp(GL[mode].r,gAt(gdat.g,la,lo));else c=ramp(STORMR,gAt(gdat.sc,la,lo));
+    if(c&&gdat&&gdat.cov&&mode!=='temp'&&mode!=='arain'){const cq=gAt(gdat.cov,la,lo);c=cq>.02?[c[0],c[1],c[2],c[3]*cq]:null}
     if(c){const k=(y*w+x)*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=c[3]}}}
   oc.putImageData(im,0,0);fctx.imageSmoothingEnabled=true;fctx.imageSmoothingQuality='high';fctx.drawImage(offc,0,0,w*st,h*st);
-  if(mode==='temp'){let mn=1e9,mx=-1e9;for(let q=0;q<w*h;q++){const v=TB[q];if(v<mn)mn=v;if(v>mx)mx=v}
+  if(mode==='temp'){let mn=1e9,mx=-1e9;for(let q=0;q<w*h;q++){const v=TB[q];if(v<mn)mn=v;if(v>mx)mx=v}if(mx-mn>60)mn=mx-60;
     fctx.strokeStyle='rgba(255,255,255,.4)';fctx.lineWidth=1;fctx.lineCap='round';fctx.beginPath();
     for(let lev=Math.ceil(mn/2)*2;lev<=mx;lev+=2)for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const q=y*w+x,a=TB[q],b=TB[q+1],c=TB[q+w+1],d=TB[q+w],p=[];
       if((a<lev)!==(b<lev))p.push(x+(lev-a)/(b-a),y);if((b<lev)!==(c<lev))p.push(x+1,y+(lev-b)/(c-b));if((d<lev)!==(c<lev))p.push(x+(lev-d)/(c-d),y+1);if((a<lev)!==(d<lev))p.push(x,y+(lev-a)/(d-a));
@@ -1131,10 +1153,10 @@ async function loadGenGrid(cfg,want){
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){la.push((S+dy*(i+.5)).toFixed(3));lo.push((Wl+dx*(j+.5)).toFixed(3))}
   const base=cfg.aq?'https://air-quality-api.open-meteo.com/v1/air-quality':API;
   let d,fake=false;try{d=await getJSON(base+'?'+new URLSearchParams({latitude:la.join(','),longitude:lo.join(','),timezone:'GMT',...cfg.p}));if(!Array.isArray(d))d=[d]}
-  catch(e){if(!W)return;fake=true;if(!puffs.length)demoRadar();d=la.map((y,k)=>want==='warn'?{daily:synthWarn(+y,+lo[k])}:{_v:cfg.s(+y,+lo[k])})}
+  catch(e){if(want===layer)toast('לא הצלחתי לטעון את השכבה. נסו שוב בעוד רגע.');return}
   if(want!==layer)return;
   const vals=d.map(p=>fake&&want!=='warn'?p._v:(cfg.v(p)??0));
-  gdat={layer:want,n,S,N,W:Wl,E,dy,dx,g:vals,hz:d.map(p=>p._h)};
+  gdat={layer:want,z:map.getZoom(),n,S,N,W:Wl,E,dy,dx,g:vals,hz:d.map(p=>p._h)};
   if(grid)grid.remove();grid=L.layerGroup();
   const vb=map.getBounds(),z=map.getZoom();
   CITIES.filter(c=>(c[3]||z>=8)&&vb.contains([c[1],c[2]])).forEach(([nm,cla,clo])=>{const v=gAt(gdat.g,cla,clo),col=ramp(cfg.r,v);
@@ -1149,7 +1171,7 @@ async function loadWaves(){const b=map.getBounds().pad(.2),n=12,S=b.getSouth(),N
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){la.push((S+dy*(i+.5)).toFixed(2));lo.push((Wl+dx*(j+.5)).toFixed(2))}
   let d;try{d=await getJSON('https://marine-api.open-meteo.com/v1/marine?'+new URLSearchParams({latitude:la.join(','),longitude:lo.join(','),current:'wave_height,wave_direction,ocean_current_velocity,ocean_current_direction'}));if(!Array.isArray(d))d=[d]}catch(e){toast('נתוני גלים לא זמינים כרגע');return}
   if(layer!=='waves')return;const C=p=>p.current||{},wh=d.map(p=>C(p).wave_height??0),cv=d.map(p=>C(p).ocean_current_velocity??0),cd=d.map(p=>C(p).ocean_current_direction??0);
-  gdat={layer:'waves',n,S,N,W:Wl,E,dy,dx,g:wh,u:cv.map((v,k)=>v*Math.sin(cd[k]*Math.PI/180)),v:cv.map((v,k)=>v*Math.cos(cd[k]*Math.PI/180))};
+  gdat={layer:'waves',z:map.getZoom(),n,S,N,W:Wl,E,dy,dx,g:wh,u:cv.map((v,k)=>v*Math.sin(cd[k]*Math.PI/180)),v:cv.map((v,k)=>v*Math.cos(cd[k]*Math.PI/180))};
   if(grid)grid.remove();grid=L.layerGroup();for(let i=1;i<n;i+=3)for(let j=1;j<n;j+=3){const k=i*n+j,p=C(d[k]);if(p.wave_height==null)continue;L.marker([S+dy*(i+.5),Wl+dx*(j+.5)],{interactive:false,icon:L.divIcon({className:'glab',iconSize:[60,18],html:`<span>${arrow((p.wave_direction||0)+180,'#9be2f5',13)}${r1(p.wave_height)} מ׳</span>`})}).addTo(grid)}
   grid.addTo(map);drawField();startParts()}
 async function loadGrid(){
@@ -1160,11 +1182,11 @@ async function loadGrid(){
   const b=map.getBounds().pad(.3),n=12,S=b.getSouth(),N=b.getNorth(),Wl=b.getWest(),E=b.getEast(),dy=(N-S)/n,dx=(E-Wl)/n,la=[],lo=[];
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){la.push((S+dy*(i+.5)).toFixed(3));lo.push((Wl+dx*(j+.5)).toFixed(3))}
   const want=layer,p=new URLSearchParams({latitude:la.join(','),longitude:lo.join(','),current:'temperature_2m,weather_code,cape,wind_speed_10m,wind_direction_10m',hourly:'cape,weather_code',forecast_hours:6,timezone:'GMT'});
-  let d;try{d=await getJSON(API+'?'+p);if(!Array.isArray(d))d=[d]}catch(e){if(!W)return;d=la.map((y,k)=>synthPt(+y,+lo[k],k))}
+  let d;try{d=await getJSON(API+'?'+p);if(!Array.isArray(d))d=[d]}catch(e){if(want===layer)toast('לא הצלחתי לטעון את השכבה. נסו שוב בעוד רגע.');return}
   if(want!==layer)return;
   const sc=d.map(pt=>{const hh=pt.hourly||{};let m=(pt.current.cape||0)+(pt.current.weather_code>=95?2000:0);(hh.cape||[]).forEach((cp,q)=>{m=Math.max(m,(cp||0)+(hh.weather_code[q]>=95?2000:0))});return m});
   const ws=d.map(pt=>pt.current.wind_speed_10m||0),wd=d.map(pt=>pt.current.wind_direction_10m||0);
-  gdat={layer:want,n,S,N,W:Wl,E,dy,dx,temp:d.map(pt=>pt.current.temperature_2m),sc,ws,wd,u:ws.map((s,k)=>-s*Math.sin(wd[k]*Math.PI/180)),v:ws.map((s,k)=>-s*Math.cos(wd[k]*Math.PI/180))};
+  gdat={layer:want,z:map.getZoom(),n,S,N,W:Wl,E,dy,dx,temp:d.map(pt=>pt.current.temperature_2m),sc,ws,wd,u:ws.map((s,k)=>-s*Math.sin(wd[k]*Math.PI/180)),v:ws.map((s,k)=>-s*Math.cos(wd[k]*Math.PI/180))};
   if(grid)grid.remove();grid=L.layerGroup();
   const lab=(k,i,j,html,sz=[56,18])=>L.marker([S+dy*(i+.5),Wl+dx*(j+.5)],{interactive:false,icon:L.divIcon({className:'glab',iconSize:sz,html})}).addTo(grid);
   $('#bsum')&&$('#bsum').remove();
@@ -1201,9 +1223,7 @@ async function pointInfo(ll){
   try{d=await getJSON(API+'?'+new URLSearchParams({latitude:ll.lat.toFixed(3),longitude:ll.lng.toFixed(3),timezone:'auto',forecast_hours:12,
     current:'temperature_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,is_day',
     hourly:'precipitation,precipitation_probability,cloud_cover_low,cloud_cover_mid,cloud_cover_high,dew_point_2m,temperature_2m,cape'}))}
-  catch(e){fake=true;const sp=synthPt(ll.lat,ll.lng,3),rn=isDemoR?rainAt(ll.lat,ll.lng,nowIdx):0,H=W.hourly,hh={time:[],precipitation:[],precipitation_probability:[],cloud_cover_low:[],cloud_cover_mid:[],cloud_cover_high:[],dew_point_2m:[],temperature_2m:[],cape:[]};
-    for(let k=0;k<12;k++){const rr=isDemoR?rainAt(ll.lat,ll.lng,nowIdx+k*1.5):0;hh.time.push(H.time[i0+k]||'');hh.precipitation.push(+(rr*3).toFixed(1));hh.precipitation_probability.push(Math.min(95,Math.round(rr*80)));hh.cloud_cover_low.push(Math.min(100,Math.round(20+rr*90)));hh.cloud_cover_mid.push(Math.min(100,Math.round(25+rr*60)));hh.cloud_cover_high.push(40);hh.temperature_2m.push(sp.current.temperature_2m);hh.dew_point_2m.push(sp.current.temperature_2m-(rr>.2?1.5:5));hh.cape.push(sp.current.cape)}
-    d={current:{temperature_2m:sp.current.temperature_2m,apparent_temperature:sp.current.temperature_2m-2,precipitation:+(rn*3).toFixed(1),weather_code:rn>.3?61:2,cloud_cover:Math.min(100,Math.round(40+rn*60)),wind_speed_10m:sp.current.wind_speed_10m,wind_direction_10m:sp.current.wind_direction_10m,wind_gusts_10m:sp.current.wind_speed_10m*1.6,relative_humidity_2m:rn>.3?88:68,is_day:W.current.is_day},hourly:hh}}
+  catch(e){pop.setContent('<div class="mut">לא הצלחתי לטעון נתונים לנקודה הזו. נסו שוב.</div>');return}
   const c=d.current,h=d.hourly,pr=A(h,'precipitation');let s6=0,mx=0,mt='';for(let k=0;k<6&&k<pr.length;k++){s6+=pr[k]||0;if((pr[k]||0)>mx){mx=pr[k];mt=String(h.time[k]).slice(11,16)}}
   let s12=pr.reduce((a,b)=>a+(b||0),0);const td=A(h,'dew_point_2m')[0],base=td!=null?Math.max(0,Math.round(125*(c.temperature_2m-td)/50)*50):null,cape=Math.max(0,...A(h,'cape').slice(0,6));
   const tall=cape>=1500?'ענני סערה גבוהים מאוד':cape>=800?'עננים גבוהים, אפשרות לרעמים':cape>=300?'עננים מתפתחים לגובה':'עננים שטוחים, בלי סערה';
@@ -1225,7 +1245,7 @@ function setLayer(l){if(!LEG[l]&&GL[l])LEG[l]=genLeg(l)+({warn:'<div class="lgt"
   if(!map)return;
   if(grid){grid.remove();grid=null}gdat=null;$('#bsum')&&$('#bsum').remove();$('#map').classList.toggle('vals',accu||l==='temp'||l==='wind'||!!GL[l]);
   if(accu){setPlay(false);fLayers.forEach(x=>map.removeLayer(x));if(rainG)rainG.remove();if(l!=='rain'&&l!=='bolt')cgrid=null;drawField();loadAccuGrid(l)}
-  else if(l==='rain'){if(!isDemoR)fLayers.forEach(x=>x.addTo(map));showFrame(fi);drawField();if(rainG)rainG.addTo(map);if(!isDemoR)liveBadges()}
+  else if(l==='rain'){showFrame(fi);drawField();if(rainG)rainG.addTo(map);if(!isDemoR)liveBadges()}
   else{if(rainG)rainG.remove();setPlay(false);fLayers.forEach(x=>map.removeLayer(x));drawField();if(map.getZoom()>9)map.setZoom(8);loadGrid()}}
 
 // ---------- search / controls ----------
@@ -1296,6 +1316,43 @@ const ORDER=['home','map','fc','more'];let sx=0,sy=0,sOK=false;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sOK=view!=='map'&&!e.target.closest('.hours,.chart,.tabs,.leaflet-container,.sheet,input')},{passive:true});
 document.addEventListener('touchend',e=>{if(!sOK)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>45)return;const k=ORDER.indexOf(view)+(dx<0?1:-1);if(k>=0&&k<ORDER.length)setView(ORDER[k])},{passive:true});
 setPlay(false);setLayer('rain');loadWeather();setView(view);
+
+// ---------- today at a glance ----------
+const SEV=c=>c>=95?5:(c>=71&&c<=77)||c===85||c===86?4:(c>=51&&c<=67)||(c>=80&&c<=82)?3:c===45||c===48?2:c===3?1.5:c===2?1:0;
+const BN=hr=>hr>=6&&hr<12?'בוקר':hr>=12&&hr<17?'צהריים':hr>=17&&hr<21?'ערב':'לילה';
+function renderToday(){const h=W&&W.hourly,d=W&&W.daily;if(!h||!h.time||!h.time.length){$('#tdCard').hidden=true;return}$('#tdCard').hidden=false;
+  const today=String(h.time[i0]).slice(0,10),B=[];
+  for(let k=0;k<24&&i0+k<h.time.length;k++){const j=i0+k,t=h.time[j],hr=+t.slice(11,13),nm=BN(hr),dt=t.slice(0,10);let b=B[B.length-1];
+    if(!b||b.nm!==nm){if(B.length>=3)break;b={nm,dt,js:[]};B.push(b)}b.js.push(j)}
+  const tmr=new Date(new Date(today+'T12:00').getTime()+864e5).toISOString().slice(0,10);
+  B.forEach((b,k)=>{const T=b.js.map(j=>h.temperature_2m[j]).filter(x=>x!=null),C=b.js.map(j=>h.weather_code[j]);b.tmin=Math.min(...T);b.tmax=Math.max(...T);
+    b.pp=Math.max(0,...b.js.map(j=>A(h,'precipitation_probability')[j]||0));b.mm=b.js.reduce((a,j)=>a+(A(h,'precipitation')[j]||0),0);
+    b.gust=Math.max(0,...b.js.map(j=>A(h,'wind_gusts_10m')[j]||0));let best=C[0];C.forEach(c=>{if(SEV(c)>SEV(best))best=c});if(b.mm>=.5&&SEV(best)<3)best=b.mm>=4?63:61;b.code=best;b.day=A(h,'is_day')[b.js[Math.floor(b.js.length/2)]];
+    const pre=b.dt===today?'ה':'';b.lab=k===0?(b.nm==='לילה'?'הלילה':'עכשיו'):b.dt===today||b.nm==='לילה'?'ה'+b.nm:'מחר '+b.nm;b.say=b.nm==='לילה'?'בלילה':b.dt===today?'ה'+b.nm:'מחר ב'+b.nm});
+  let tb=null;const di=d&&d.time?d.time.indexOf(B.some(b=>b.dt===tmr&&b.nm==='צהריים')?new Date(new Date(tmr+'T12:00').getTime()+864e5).toISOString().slice(0,10):tmr):-1;
+  if(di>=0){tb={lab:di===d.time.indexOf(tmr)?'מחר':dayName(d.time[di]),code:d.weather_code[di],tmax:d.temperature_2m_max[di],tmin:d.temperature_2m_min[di],pp:A(d,'precipitation_probability_max')[di]||0,mm:A(d,'precipitation_sum')[di]||0}}
+  const rainy=b=>b.pp>=50||b.mm>=.5,maybe=b=>!rainy(b)&&b.pp>=30;
+  const parts=[],TT=B.flatMap(b=>[b.tmin,b.tmax]),lo=Math.min(...TT),hi=Math.max(...TT);
+  const th=B.filter(b=>SEV(b.code)===5),sn=B.filter(b=>SEV(b.code)===4),rn=B.filter(rainy),mb=B.filter(maybe);
+  const J=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
+  if(th.length)parts.push(`צפויות סופות רעמים ${J(th.map(b=>b.say))}`);
+  else if(sn.length)parts.push(`צפוי שלג ${J(sn.map(b=>b.say))}`);
+  else if(rn.length){const mm=rn.reduce((a,b)=>a+b.mm,0);parts.push(`צפוי גשם ${J(rn.map(b=>b.say))}${mm>=1?` (כ־${r0(mm)} מ״מ)`:''}`)}
+  else if(mb.length)parts.push(`ייתכן טפטוף ${J(mb.map(b=>b.say))}`);
+  else parts.push('לא צפוי גשם בשעות הקרובות');
+  parts.push(`הטמפרטורה ${r0(lo)===r0(hi)?'סביב '+r0(lo)+'°':`בין ${r0(lo)}° ל־${r0(hi)}°`}`);
+  if(Math.max(...B.map(b=>b.gust))>=50)parts.push('משבי רוח חזקים');
+  let txt=parts.join(', ')+'.';
+  if(tb)txt+=` ${tb.lab}: ${wm(tb.code)[0]}, ${r0(tb.tmin)}°–${r0(tb.tmax)}°${tb.pp>=50?`, ${tb.pp}% סיכוי לגשם`:''}.`;
+  $('#tdTxt').textContent=txt;
+  const hrNow=+String(h.time[i0]).slice(11,13);$('#tdTitle').textContent=hrNow>=19||hrNow<4?'הלילה ומחר':'היום בקצרה';
+  const rl=(pp,mm)=>mm>=.1?`<div class="r">${r1(mm)} מ״מ · ${r0(pp)}%</div>`:pp>=20?`<div class="r">${r0(pp)}% גשם</div>`:'<div class="r no">ללא גשם</div>';
+  $('#tdB').innerHTML=B.map((b,k)=>`<div class="${k===0?'cur':''}"><div class="n">${esc(b.lab)}</div>${ico(b.code,b.day)}<b>${r0(b.tmax)}°${r0(b.tmin)!==r0(b.tmax)?`<small> / ${r0(b.tmin)}°</small>`:''}</b>${rl(b.pp,b.mm)}</div>`).join('')
+    +(tb?`<div class="tm"><div class="n">${esc(tb.lab)}</div>${ico(tb.code,1)}<b>${r0(tb.tmax)}°<small> / ${r0(tb.tmin)}°</small></b>${rl(tb.pp,tb.mm)}</div>`:'');
+  $('#tdB').style.gridTemplateColumns=`repeat(${B.length+(tb?1:0)},minmax(0,1fr))`;
+  $('#tdSrc').textContent=accu?'לפי התחזית של AccuWeather לנקודה שבחרת':'לפי Open-Meteo (מודלים של שירותים מטאורולוגיים)'}
+{const _rn=render;render=function(){_rn();try{renderToday()}catch(e){console.error('today',e)}try{const ac=$('#alCard');if(ac)ac.hidden=!!ac.querySelector('.alok')}catch(e){}}}
+{const ac=$('#alCard'),td=$('#tdCard'),hs=$('#hours').closest('section');if(ac&&td&&hs){ac.before(td);ac.before(hs)}}
 let lastUp=Date.now();
 function refreshAll(){lastUp=Date.now();for(const k in MEMO)delete MEMO[k];if(accu){loadAccu().then(()=>{if(map&&view==='map')loadAccuGrid(layer)})}else{loadWeather();loadRadar();if(layer!=='rain')loadGrid()}}
 setInterval(refreshAll,15*60*1000);
