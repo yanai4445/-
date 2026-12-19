@@ -63,7 +63,11 @@ body.nodata #fxBtn{display:none}body.accu .tab[data-l=dust],body.accu .tab[data-
 .sub{color:#dfe6ff;opacity:.9;font-size:15px;margin-top:2px;padding-bottom:10px}
 .peng{position:relative;align-self:end}
 .clb{position:absolute;bottom:4px;inset-inline-end:-4px;z-index:3;border:1px solid rgba(255,255,255,.25);background:rgba(8,14,38,.55);color:#e6ebff;border-radius:10px;font-size:12px;padding:4px 9px;min-height:30px}.clb[aria-pressed=true]{background:#4fc1c6;color:#0b1433;border-color:#4fc1c6}
-#peng{cursor:pointer}#peng>svg{display:block;width:100%;height:auto;transform-origin:50% 95%;animation:bob 2.8s ease-in-out infinite}
+#peng{cursor:pointer}
+.pblink{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pblink 5.5s infinite}@keyframes pblink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+#peng>svg{transform-origin:50% 100%;animation:pbreath 4.2s ease-in-out infinite}@keyframes pbreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022)}}
+@media (prefers-reduced-motion:reduce){.pblink,#peng>svg{animation:none}}
+#peng>svg{display:block;width:100%;height:auto;transform-origin:50% 95%;animation:bob 2.8s ease-in-out infinite}
 #peng.jump>svg{animation:jump .6s ease-out}
 #peng .wave{transform-box:fill-box;transform-origin:15% 5%;animation:wave 1.5s ease-in-out infinite}
 #peng .flut{transform-box:fill-box;transform-origin:80% 0;animation:flut .5s ease-in-out infinite alternate}
@@ -276,7 +280,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:28px}
 .chart{overflow-x:auto;margin:0 -4px}.chart svg{display:block;min-width:620px;width:100%;height:auto}
 </style>
 <section class="card">
-  <h2><span class="hi" style="background:#f7c94833"><svg viewBox="0 0 24 24" fill="none" stroke="#f7c948" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8 3 3"/></svg></span>24 השעות הקרובות</h2>
+  <h2><span class="hi" style="background:#f7c94833"><svg viewBox="0 0 24 24" fill="none" stroke="#f7c948" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8 3 3"/></svg></span><span id="fcHT">24 השעות הקרובות</span></h2>
   <div class="chart"><svg id="chart" viewBox="0 0 720 200" font-family="Rubik" aria-label="גרף טמפרטורה וגשם"></svg></div>
   <div class="keys" style="margin-top:6px"><span><i style="background:#f7c948"></i>טמפרטורה</span><span><i style="background:#5cb8ff"></i>מ״מ גשם בשעה</span><span><i style="background:rgba(92,184,255,.25)"></i>סיכוי לגשם</span></div>
 </section><style>
@@ -289,7 +293,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:28px}
 .track i{position:absolute;top:0;bottom:0;border-radius:4px}
 </style>
 <section class="card">
-  <h2><span class="hi" style="background:#9be2f533"><svg viewBox="0 0 24 24" fill="none" stroke="#9be2f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>תחזית ל־7 ימים</h2>
+  <h2><span class="hi" style="background:#9be2f533"><svg viewBox="0 0 24 24" fill="none" stroke="#9be2f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span id="fcDT">תחזית ל־7 ימים</span></h2>
   <div id="days"></div>
 </section></main>
 <main id="v-more" class="view" hidden><style>
@@ -519,7 +523,7 @@ function penguinR(o,dress){const q='r'+(++PID)+'_',u=id=>`url(#${q}${id})`;
   <path d="M123 56C116 64 116 78 122 90C129 86 134 76 132 64C131 59 127 56 123 56Z" fill="${u('ea')}"/>
   ${scarf}${mapSvg}${flip}${handle}
   <path d="M154 56C172 58 189 66 204 80C188 76 171 72 154 70Z" fill="#101114"/><path d="M155 70C171 72 186 76 202 82C187 85 171 81 157 77Z" fill="${u('lm')}"/><path d="M158 60C170 62 182 66 194 74" stroke="#fff" stroke-opacity=".18" stroke-width="1.2" fill="none"/>
-  <path d="M74 170C72 134 82 106 100 88" stroke="#9fb3d6" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="141" cy="56" r="4.6" fill="#3a2a20" opacity=".55"/><circle cx="141" cy="56" r="3.6" fill="#2a1a12"/><circle cx="141" cy="56" r="2.4" fill="#050505"/><circle cx="142.2" cy="54.8" r=".9" fill="#fff" opacity=".85"/>
+  <path d="M74 170C72 134 82 106 100 88" stroke="#9fb3d6" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="141" cy="56" r="4.6" fill="#3a2a20" opacity=".55"/><circle cx="141" cy="56" r="3.6" fill="#2a1a12"/><circle cx="141" cy="56" r="2.4" fill="#050505"/><circle cx="142.2" cy="54.8" r=".9" fill="#fff" opacity=".85"/><ellipse class="pblink" cx="141" cy="56" rx="5" ry="5" fill="#0b0c0f"/>
   <path d="M110 46C116 38 126 35 136 36" stroke="#5a6270" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
   ${hat}${shades}${snow}${wet}</svg>`}
 function penguinC(o,big=1){const q='p'+(++PID)+'_',u=id=>`url(#${q}${id})`;
@@ -726,7 +730,7 @@ function accuToW(cur,hr,dy){
     dl.precipitation_hours.push((dd.hoursOfPrecipitation||0)+(nn.hoursOfPrecipitation||0));dl.sunrise.push(st[0]);dl.sunset.push(st[1]);dl.daylight_duration.push(st[2]);dl.sunshine_duration.push(null);
     dl.uv_index_max.push(de.uv?de.uv.value:0);dl.wind_speed_10m_max.push(Math.max(num(de.wind)||0,num(ne.wind)||0));dl.wind_gusts_10m_max.push(Math.max(num(de.gusts)||0,num(ne.gusts)||0));dl.wind_direction_10m_dominant.push(de.windDegrees)});
   const first=H[0]||{},fe=first.extended||{};
-  const current={time:h.time[0]||'',temperature_2m:cc.temperatureValue,apparent_temperature:cc.realFeelValue,relative_humidity_2m:cx.humidityValue??num(cx.humidity),wind_speed_10m:cx.windValue??num(cx.wind),
+  const current={time:h.time[0]||'',phrase:cc.phrase||'',temperature_2m:cc.temperatureValue,apparent_temperature:cc.realFeelValue,relative_humidity_2m:cx.humidityValue??num(cx.humidity),wind_speed_10m:cx.windValue??num(cx.wind),
     wind_direction_10m:fe.windDegrees??0,wind_gusts_10m:num(cx.gusts),precipitation:num(cx.precipitation)||0,cloud_cover:num(cx.cloudCover),pressure_msl:num(cx.pressure),weather_code:a2w(cc.iconCode),is_day:cc.isDayTime?1:0};
   const aq=cur&&cur.currentAirQuality;AQ=aq?{accu:{cat:aq.category,idx:aq.overallPlumeLabsIndex,txt:aq.hazardStatement}}:null;
   return{utc_offset_seconds:off,current,hourly:h,daily:dl}}
@@ -830,7 +834,8 @@ function render(){
   renderScene(c,md);startFX(md.fx||(wm(c.weather_code)[1]==='sun'||wm(c.weather_code)[1]==='pc'?(c.is_day?'sun':'night'):wm(c.weather_code)[1]==='cloud'||wm(c.weather_code)[1]==='fog'?'cloud':''),wm(c.weather_code)[1]==='bolt',c.wind_speed_10m||0);
   const fx=$('#fx');fx.className='fx '+md.fx;fx.innerHTML=md.fx?Array.from({length:md.fx==='snow'?22:md.fx==='wind'?10:34},(_,k)=>`<i style="left:${md.fx==='wind'?100:(k*37)%100}%;${md.fx==='wind'?`top:${8+k*9}%;`:''}animation-duration:${(md.fx==='wind'?1.4+(k%4)*.3:.7+(k%5)*.12).toFixed(2)}s;animation-delay:-${((k*13)%20)/10}s"></i>`).join(''):'';
   $('#nowTemp').textContent=r0(c.temperature_2m)+'°';
-  $('#nowDesc').textContent=wm(c.weather_code)[0];
+  $('#nowDesc').textContent=(accu&&c.phrase)?c.phrase:wm(c.weather_code)[0];
+  try{const nh=Math.min(24,W.hourly.time.length-i0),nd=W.daily.time.length;$('#fcHT').textContent=`${nh} השעות הקרובות`;$('#fcDT').textContent=`תחזית ל־${nd} ימים`}catch(e){}
   $('#nowSub').innerHTML=`<span class="nw">מרגיש כמו ${r0(c.apparent_temperature)}°</span><br><span class="nw">↑${r0(d.temperature_2m_max[0])}° ↓${r0(d.temperature_2m_min[0])}°</span>`;
   const uvn=A(h,'uv_index')[i0];
   const CI={drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/>',rain:'<path d="M7 14a5 5 0 1 1 1-9.9A6 6 0 0 1 19 7a4 4 0 0 1-1 7.9M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
@@ -895,7 +900,7 @@ function renderTodo(c,h,d){const k=wm(c.weather_code)[1],t=c.apparent_temperatur
 function walkScore(h,j){const t=h.temperature_2m[j],pp=A(h,'precipitation_probability')[j]||0,pr=A(h,'precipitation')[j]||0,ws=A(h,'wind_speed_10m')[j]||0,uv=A(h,'uv_index')[j]||0,r=riskOf(A(h,'cape')[j]||0,h.weather_code[j]);let s=100;const why=[];
   if(pr>=.2){s-=45;why.push('גשם')}else if(pp>=40){s-=pp*.5;why.push('סיכוי לגשם')}
   const dt=t<17?17-t:t>26?t-26:0;if(dt>0){s-=dt*4;why.push(t<17?'קר':'חם')}
-  if(ws>25){s-=(ws-25)*1.5;why.push('רוח')}if(uv>=8){s-=15;why.push('UV גבוה')}if(r>=2){s-=50;why.push('ברקים')}
+  if(ws>25){s-=(ws-25)*1.5;why.push('רוח')}if(uv>=8){s-=15;why.push('UV גבוה')}if(r>=2){s-=50;why.push('ברקים')}if(!A(h,'is_day')[j]){s-=40;why.push('חושך')}
   return{s:Math.max(0,Math.min(100,Math.round(s))),why}}
 const wCol=s=>s>=70?'#4fc1c6':s>=45?'#f7e463':'#e8452c';
 function renderWalk(h){
@@ -968,7 +973,7 @@ function renderSun(h,d){
   ${SRI(X(sr),1)}${SRI(X(ss),0)}<text x="${X(sr)}" y="${hy+48}" fill="#f2f5ff" font-size="12.5" text-anchor="middle" font-family="Rubik">זריחה ${fmtT(sr)}</text><text x="${X(ss)}" y="${hy+48}" fill="#f2f5ff" font-size="12.5" text-anchor="middle" font-family="Rubik">שקיעה ${fmtT(ss)}</text>
   ${inR?(ne>0?`<circle cx="${xn}" cy="${Y(ne)}" r="11" fill="#ffe27a" opacity=".3"/><circle cx="${xn}" cy="${Y(ne)}" r="6" fill="#fff3b0" stroke="#ffb22e" stroke-width="2"/>`:`<circle cx="${xn}" cy="${Y(ne)}" r="6" fill="#0b1433" stroke="#9aa6d1" stroke-width="2"/>`):''}`;
   const dl=A(d,'daylight_duration')[0]||(ss-sr)/1000,sh=A(d,'sunshine_duration')[0],hm=s=>`${Math.floor(s/3600)}:${String(Math.round(s%3600/60)).padStart(2,'0')}`;
-  $('#sunGrid').innerHTML=[['גובה השמש עכשיו',ne>0?r0(ne)+'°':'מתחת לאופק'],['גובה מרבי היום',r0(mx)+'°'],['צהרי היום',fmtT(tm)],['אורך היום',hm(dl)+' ש׳'],['שעות שמש',sh!=null?hm(sh)+' ש׳':'--'],['UV מרבי',r1(A(d,'uv_index_max')[0])+' · '+uvTxt(A(d,'uv_index_max')[0]||0)]]
+  $('#sunGrid').innerHTML=[['גובה השמש עכשיו',ne>0?r0(ne)+'°':'מתחת לאופק'],['גובה מרבי היום',r0(mx)+'°'],['צהרי היום',fmtT(tm)],['אורך היום',hm(dl)+' ש׳'],...(sh!=null?[['שעות שמש',hm(sh)+' ש׳']]:[]),['UV מרבי',r1(A(d,'uv_index_max')[0])+' · '+uvTxt(A(d,'uv_index_max')[0]||0)]]
     .map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
   const today=h.time[i0].slice(0,10),us=[];for(let hr=6;hr<=19;hr++){const j=h.time.indexOf(today+'T'+String(hr).padStart(2,'0')+':00');us.push({hr,u:j>=0?A(h,'uv_index')[j]||0:0})}
   const um=Math.max(6,...us.map(x=>x.u));
@@ -1021,7 +1026,7 @@ function renderDetails(c,h,d){
     ['לחות',`${r0(c.relative_humidity_2m)}%`,`נקודת טל ${r0(td)}°`],
     ['ראות',vis!=null?`${r0(vis/1000)} ק״מ`:'--',vis==null?'':vis>=20000?'ראות מצוינת':vis>=10000?'ראות טובה':vis>=4000?'ראות בינונית':'ראות לקויה'],
     ['לחץ אוויר',`${r0(c.pressure_msl)}`,'הקטופסקל'],
-    ['עננות',`${r0(c.cloud_cover)}%`,'<div class="cl">'+cl.filter(x=>x[1]!=null).map(([n,v])=>`<div><span>${n}</span><i style="width:${Math.max(2,v||0)}%"></i><span>${r0(v)}%</span></div>`).join('')+'</div>'],
+    ['עננות',`${r0(c.cloud_cover)}%`,'<div class="cl">'+cl.filter(x=>x[1]!=null&&!(accu&&x[0]==='נמוכים')).map(([n,v])=>`<div><span>${n}</span><i style="width:${Math.max(2,v||0)}%"></i><span>${r0(v)}%</span></div>`).join('')+'</div>'],
     ['בסיס הענן',base!=null?`~${base.toLocaleString('he-IL')} מ׳`:'--','הערכה מהטמפרטורה ונקודת הטל'],
     ['משקעים היום',`${r1(A(d,'precipitation_sum')[0]||0)} מ״מ`,`${r0(A(d,'precipitation_hours')[0]||0)} שעות גשם · סיכוי ${r0(A(d,'precipitation_probability_max')[0])}%`],
     ['איכות אוויר',aq==null?'--':r0(aq),(aqa?aqa.cat||'':aqT)+(AQ&&AQ.current&&AQ.current.dust!=null?` · אבק ${r0(AQ.current.dust)} מק״ג/מ״ק`:'')]
@@ -1343,7 +1348,7 @@ function renderToday(){const h=W&&W.hourly,d=W&&W.daily;if(!h||!h.time||!h.time.
   B.forEach((b,k)=>{const T=b.js.map(j=>h.temperature_2m[j]).filter(x=>x!=null),C=b.js.map(j=>h.weather_code[j]);b.tmin=Math.min(...T);b.tmax=Math.max(...T);
     b.pp=Math.max(0,...b.js.map(j=>A(h,'precipitation_probability')[j]||0));b.mm=b.js.reduce((a,j)=>a+(A(h,'precipitation')[j]||0),0);
     b.gust=Math.max(0,...b.js.map(j=>A(h,'wind_gusts_10m')[j]||0));let best=C[0];C.forEach(c=>{if(SEV(c)>SEV(best))best=c});if(b.mm>=.5&&SEV(best)<3)best=b.mm>=4?63:61;b.code=best;b.day=A(h,'is_day')[b.js[Math.floor(b.js.length/2)]];
-    const pre=b.dt===today?'ה':'';b.lab=k===0?(b.nm==='לילה'?'הלילה':'עכשיו'):b.dt===today||b.nm==='לילה'?'ה'+b.nm:'מחר '+b.nm;b.say=b.nm==='לילה'?'בלילה':b.dt===today?'ה'+b.nm:'מחר ב'+b.nm});
+    if(k===0&&W.current&&W.current.temperature_2m!=null){b.tmax=Math.max(b.tmax,W.current.temperature_2m);b.tmin=Math.min(b.tmin,W.current.temperature_2m)}b.lab=k===0?(b.nm==='לילה'?'הלילה':'עכשיו'):b.dt===today||b.nm==='לילה'?'ה'+b.nm:'מחר '+b.nm;b.say=b.nm==='לילה'?'בלילה':b.dt===today?'ה'+b.nm:'מחר ב'+b.nm});
   let tb=null;const di=d&&d.time?d.time.indexOf(B.some(b=>b.dt===tmr&&b.nm==='צהריים')?new Date(new Date(tmr+'T12:00').getTime()+864e5).toISOString().slice(0,10):tmr):-1;
   if(di>=0){tb={lab:di===d.time.indexOf(tmr)?'מחר':dayName(d.time[di]),code:d.weather_code[di],tmax:d.temperature_2m_max[di],tmin:d.temperature_2m_min[di],pp:A(d,'precipitation_probability_max')[di]||0,mm:A(d,'precipitation_sum')[di]||0}}
   const rainy=b=>b.pp>=50||b.mm>=.5,maybe=b=>!rainy(b)&&b.pp>=30;
@@ -1402,10 +1407,13 @@ function wxEvents(){const h=W.hourly,d=W.daily,out=[],T=h.time,now=i0;const cl=j
   return out}
 function renderEvents(){let ev=[];try{ev=wxEvents()}catch(e){console.error('ev',e)}ev=ev.concat(moonEvents());
   const now=Date.now();ASTRO.forEach(a=>{const ts=Date.parse(a.d+'T12:00');if(ts>now-864e5&&ts<now+250*864e5)ev.push({...a,ts,k:'אסטרונומיה'})});
-  ev.sort((a,b)=>a.ts-b.ts);const wx=ev.filter(e=>e.k==='תחזית'),as=ev.filter(e=>e.k!=='תחזית');const list=wx.slice(0,3).concat(as.slice(0,Math.max(2,5-Math.min(3,wx.length))));
+  ev.sort((a,b)=>a.ts-b.ts);const wx=ev.filter(e=>e.k==='תחזית'),as=ev.filter(e=>e.k!=='תחזית');const list=wx.slice(0,3).concat(as.slice(0,Math.max(1,Math.min(3,4-Math.min(3,wx.length)))));
   $('#evL').innerHTML=list.map(e=>`<div class="ev" style="--c:${e.c}"><div class="ei">${e.e}</div><div><b>${esc(e.t)}<span class="tg">${e.k}</span></b><div class="w">${esc(e.w)}</div><small>${esc(e.x)}</small></div></div>`).join('')||'<div class="alok"><i></i>אין כרגע אירוע מיוחד באופק.</div>'}
 {const _rn2=render;render=function(){_rn2();try{renderEvents()}catch(e){console.error('events',e)}}}
 {const ev=$('#evCard'),hs=$('#hours').closest('section');if(ev&&hs)hs.after(ev)}
+
+if(/githack\.com$|github\.io$/.test(location.hostname)){try{const m=document.createElement('link');m.rel='manifest';m.href='manifest.json';document.head.appendChild(m);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 let lastUp=Date.now();
 function refreshAll(){lastUp=Date.now();for(const k in MEMO)delete MEMO[k];if(accu){loadAccu().then(()=>{if(map&&view==='map')loadAccuGrid(layer)})}else{loadWeather();loadRadar();if(layer!=='rain')loadGrid()}}
 setInterval(refreshAll,15*60*1000);
